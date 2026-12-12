@@ -1,4 +1,4 @@
-import { limit, species } from './lagoon'
+import { limit, mealInterval, raidStages, species } from './lagoon'
 import { corals, tides } from './reef'
 
 const key = 'lagoon-v1'
@@ -12,12 +12,14 @@ export function parseSave(raw: string) {
     coins,
     kinds,
     sizes = [],
+    mealTimes = [],
     light = '',
     restored = 0,
     pending = false,
     richFood = false,
     net = false,
     grotto = false,
+    raidHits = 0,
     tide = 0,
     moonPearls = 0,
     companion = 0,
@@ -34,8 +36,12 @@ export function parseSave(raw: string) {
     !Array.isArray(sizes) ||
     (sizes.length !== 0 && sizes.length !== kinds.length) ||
     !sizes.every((n) => Number.isFinite(n) && n >= 0.3 && n <= 1.15) ||
+    !Array.isArray(mealTimes) ||
+    (mealTimes.length !== 0 && mealTimes.length !== kinds.length) ||
+    !mealTimes.every((n) => Number.isFinite(n) && n > 0 && n <= mealInterval) ||
     !['', 'sunset', 'moonlight'].includes(light) ||
     !integer(restored, corals.length) ||
+    !integer(raidHits, raidStages[grotto ? 4 : restored].hits) ||
     !integer(tide, tides.length) ||
     !integer(moonPearls, tides[tide] ?? 0) ||
     !integer(companion, 1) ||
@@ -74,12 +80,14 @@ export function parseSave(raw: string) {
     coins,
     kinds,
     sizes,
+    mealTimes,
     light,
     restored,
     pending,
     richFood,
     net,
     grotto,
+    raidHits,
     tide,
     moonPearls,
     companion,

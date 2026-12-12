@@ -30,7 +30,7 @@ Tab moves between menus and actions. During a challenge, use the letter badges o
 
 Press Escape to close a menu or open the pause screen. Music starts after your first interaction. Pause to change music, sound effects and reduced motion. Reduced motion defaults to the device preference and still allows fish and challenge targets to swim.
 
-Tap open water to feed a nearby fish. Fish grow with each meal and take three seconds to digest it. Each meal produces a pearl worth 10, or 20 for a mature fish. Mature fish are full grown and drop gold pearls. Tap pearls to collect them. The aquarium holds 24 loose pearls, including those from pending meals. The Fish menu lets you build a school of 16, plus two reserved spots for the grotto unlocks. Each fish has one trait, shown under its name:
+Tap open water to feed a nearby fish. Fish grow with each meal and usually take three seconds to digest it. Most meals produce a pearl worth 10, or 20 for a mature fish. Tap pearls to collect them. The aquarium holds 24 loose pearls, including those from pending meals. Tap a fish portrait at the top to buy it for the displayed price. Affordable fish light up. Your school holds 16 fish, plus two reserved spots for the grotto unlocks. Check Fish traits in Settings or hover over a portrait to see each species’ bonus.
 
 | Fish     | Cost | Trait                                                     |
 | -------- | ---- | --------------------------------------------------------- |
@@ -39,11 +39,33 @@ Tap open water to feed a nearby fish. Fish grow with each meal and take three se
 | Veiltail | 50   | Drops gold pearls from its first meal                     |
 | Puffer   | 60   | Drops two pearls per meal but swims slowly                |
 
+Only two pellets can sink at once. Each pellet adds a fifth to the scent bar under Feed. It drains by a fifth every three seconds. Filling the bar triggers an alien raid.
+
+### Alien raids
+
+Tap the alien or press **A** repeatedly to empty its pink health bar. Each time the gold timer runs out, the alien eats the largest vulnerable fish and starts another chase. Damage to the alien carries over between bites. The last fish in your school and your last Lanternfish and Moonwing are safe. When only protected fish remain, the alien prowls until you defeat it.
+
+| Habitat | Hits to repel | Seconds per bite |
+| --- | ---: | ---: |
+| Starting lagoon | 4 | 6 |
+| One coral | 5 | 5.5 |
+| Two corals | 6 | 5 |
+| Restored lagoon | 7 | 5 |
+| Moonlit Grotto | 8 | 4.5 |
+
+The turtle adds 1.5 seconds per bite. Continuing a saved raid preserves fish losses and remaining hits and starts a fresh bite timer.
+
 Open Reef to plant three corals for 100, 200 and 300 pearls. Each planting starts a kelp wave. Tap all the green tangles before any reach the sand. Retry a missed wave for free. After the last planting, keep playing in the restored lagoon.
 
 Reef also offers rich food for 40 pearls to double growth, a net for 80 to collect pearls after three seconds, and three lighting settings. Escape closes a menu or toggles pause.
 
 The first planting unlocks companions. Select one in Reef. The hermit crab adds 5 to each pearl's value. The turtle gives you 1.5 extra seconds per target during challenges.
+
+## Hunger
+
+Each meal resets a fish’s hunger timer to 75 seconds. The starting school gets staggered timers so you can pace meals. An amber bar appears with 35 seconds left. It turns red and shows an exclamation mark for the last 12 seconds. Tap near the bar to feed that fish. Its timer stops while it chases the pellet.
+
+When the bar empties, the fish starves and leaves the school. The last fish in the school, the last Lanternfish and the last Moonwing survive at the cost of up to five ordinary meals of growth. Hunger pauses in menus, during challenges and raids, and while the game is hidden or closed. Older saves start with staggered timers.
 
 ## Moonlit Grotto
 

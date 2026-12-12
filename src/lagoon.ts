@@ -101,6 +101,16 @@ export const species = [
 ]
 export const initial = [3, 1, 2, 3, 1, 0, 0]
 export const limit = 16
+export const raidStages = [
+  { hits: 4, seconds: 6 },
+  { hits: 5, seconds: 5.5 },
+  { hits: 6, seconds: 5 },
+  { hits: 7, seconds: 5 },
+  { hits: 8, seconds: 4.5 },
+]
+export const mealInterval = 75
+export const hungryAt = 35
+export const urgentAt = 12
 export const clamp = (n: number, min: number, max: number) =>
   Math.max(min, Math.min(max, n))
 const random = (min: number, max: number) => min + Math.random() * (max - min)
@@ -116,6 +126,7 @@ export class Swimmer {
   approach = 0
   bite = 0
   digestion = 0
+  mealTime = mealInterval
   vy = 0
   turn = 0
   target: Point
@@ -140,6 +151,7 @@ export class Swimmer {
     meal: Drop | undefined,
     scale: number,
     neighbors: Swimmer[],
+    predator?: Point,
   ) {
     const type = species[this.kind]
     const length = type.width * this.size * scale
@@ -197,6 +209,17 @@ export class Swimmer {
         drift += gapY * push * 215
       }
       drift += Math.max(0, 120 - this.y) - Math.max(0, this.y - 590)
+      if (predator) {
+        const awayX = this.x - predator.x
+        const awayY = this.y - predator.y
+        const gap = Math.hypot(awayX, awayY)
+        const flee = (340 * Math.max(0, 1 - gap / 420)) / Math.max(1, gap)
+        separation += awayX * flee
+        drift += awayY * flee
+        drift += (clamp(this.y, 210, 565) - this.y) * 6
+        if (this.x < 100 || this.x > width - 100)
+          drift += this.y < 350 ? 160 : -160
+      }
     }
     this.vx += (dx * gain + separation - this.vx) * ease
     this.vy += (dy * gain + drift - this.vy) * ease
@@ -220,6 +243,7 @@ export class Swimmer {
     ) {
       this.bite = 0.65
       this.digestion = type.digest
+      this.mealTime = mealInterval
       this.approach = 0
       this.wanderTime = 6
       this.target = {
