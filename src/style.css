@@ -220,3 +220,122 @@ section:not([hidden]) + aside {
     --unit: 12px;
   }
 }
+#goal {
+  top: max(2.2vh, env(safe-area-inset-top), 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  height: 3em;
+  padding: 0 1.25em;
+  white-space: nowrap;
+}
+#goal.ready,
+dialog button {
+  background: linear-gradient(#fffac4, #ffca69);
+  color: #482509;
+}
+#goal:disabled {
+  opacity: 1;
+}
+section {
+  max-height: calc(100dvh - 11.5em);
+  overflow: auto;
+}
+section .plant {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  width: 100%;
+  color: #fff4cc;
+  border: 1px solid #ffdf9288;
+  background: #ffffff0d;
+  padding: 0.2em;
+}
+.plant i,
+dialog i {
+  background-image: url(/reef.png);
+  width: 4em;
+  height: 4em;
+  margin: 0;
+}
+section .upgrade {
+  width: 49%;
+  margin: 0.4em 0;
+}
+section div {
+  border-bottom: 1px solid #ffdf9255;
+  margin-bottom: 0.7em;
+}
+.reward {
+  pointer-events: none;
+  position: fixed;
+  font-size: max(20px, 1.4em);
+  color: #ffef9c;
+  text-shadow:
+    0 2px 3px #442000,
+    0 0 6px #a84804;
+}
+.kelp {
+  left: 0;
+  top: 0;
+  width: clamp(58px, 11vmin, 110px);
+  aspect-ratio: 1;
+  background: url(/reef.png) 100% 100% / 200% 200%;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 4px #03253388);
+  touch-action: manipulation;
+  transition: none;
+}
+dialog {
+  background: var(--glass);
+  border: 2px solid var(--gold);
+  box-shadow: var(--rim);
+  color: inherit;
+  text-align: center;
+  width: min(23em, 92vw);
+  border-radius: 2em;
+  padding: 1.5em;
+}
+dialog::backdrop {
+  background: #001f3755;
+}
+dialog i {
+  background-position: 0 100%;
+  margin: auto;
+  width: 7em;
+  height: 7em;
+}
+dialog h1 {
+  font-size: 1.7em;
+  margin: 0;
+  color: var(--gold);
+}
+dialog p {
+  font: normal max(15px, 0.85em) / 1.5 system-ui;
+}
+dialog button {
+  position: static;
+  padding: 0.8em 1.4em;
+}
+@media (max-width: 600px) {
+  #goal {
+    font-size: 0.8em;
+    left: 55%;
+    padding: 0 0.85em;
+    height: 3.6em;
+  }
+  output {
+    padding: 0 0.6em 0 0.2em;
+  }
+  output span {
+    font-size: 1.2em;
+  }
+  output i {
+    width: 2em;
+    height: 2em;
+  }
+  section {
+    padding: 0.65em;
+  }
+}

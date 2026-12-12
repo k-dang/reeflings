@@ -14,7 +14,9 @@
       aria-label="Lagoon. Tap the water to feed your fish and tap pearls to collect them."
     ></canvas>
     <div id="lighting"></div>
+    <div id="wave"></div>
     <output><i></i><span>0</span></output>
+    <button id="goal"></button>
     <button id="pause" aria-label="Pause"><b></b></button>
     <nav aria-label="Aquarium">
       <button id="feed" aria-pressed="true"><i></i>Feed</button>
@@ -23,6 +25,15 @@
     </nav>
     <section hidden></section>
     <aside role="status">Opening the lagoon…</aside>
+    <dialog>
+      <i></i>
+      <h1>Reef restored!</h1>
+      <p>
+        All three corals are thriving. Your fish can keep growing in their new
+        home.
+      </p>
+      <form method="dialog"><button>Keep swimming</button></form>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

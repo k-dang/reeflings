@@ -1,8 +1,48 @@
 export const species = [
-  { name: 'Veiltail', cost: 50, width: 335, speed: 65, mouth: 0.2, lift: 0.2 },
-  { name: 'Rosetail', cost: 30, width: 180, speed: 88, mouth: 0.25, lift: 0 },
-  { name: 'Puffer', cost: 60, width: 177, speed: 46, mouth: 0.34, lift: 0 },
-  { name: 'Darter', cost: 20, width: 196, speed: 120, mouth: 0.28, lift: 0 },
+  {
+    name: 'Veiltail',
+    cost: 50,
+    width: 335,
+    speed: 65,
+    mouth: 0.14,
+    lift: 0.13,
+    beat: 2.1,
+    drift: 12,
+    turnTime: 0.64,
+  },
+  {
+    name: 'Rosetail',
+    cost: 30,
+    width: 180,
+    speed: 88,
+    mouth: 0.19,
+    lift: 0,
+    beat: 3.6,
+    drift: 38,
+    turnTime: 0.48,
+  },
+  {
+    name: 'Puffer',
+    cost: 60,
+    width: 177,
+    speed: 46,
+    mouth: 0.27,
+    lift: 0.018,
+    beat: 4.2,
+    drift: 26,
+    turnTime: 0.78,
+  },
+  {
+    name: 'Darter',
+    cost: 20,
+    width: 196,
+    speed: 120,
+    mouth: 0.25,
+    lift: 0,
+    beat: 4.8,
+    drift: 8,
+    turnTime: 0.36,
+  },
 ]
 export const initial = [3, 1, 2, 3, 1, 0, 0]
 export const limit = 16
@@ -14,10 +54,16 @@ export type Drop = Point & { age: number }
 
 export class Swimmer {
   phase = random(0, 6)
+  rhythm = random(0, 6)
+  tempo = random(0.88, 1.12)
+  blinkIn = random(1, 5)
+  gape = 0
+  approach = 0
   bite = 0
   vy = 0
   turn = 0
   target: Point
+  private wanderTime = 6
   vx: number
   facing: number
   constructor(
@@ -32,17 +78,29 @@ export class Swimmer {
     this.target = { x: x + dir * 230, y: y + random(-60, 60) }
   }
 
-  swim(dt: number, width: number, meal: Drop | undefined, scale: number) {
+  swim(
+    dt: number,
+    width: number,
+    meal: Drop | undefined,
+    scale: number,
+    neighbors: Swimmer[],
+  ) {
     const type = species[this.kind]
     const length = type.width * this.size * scale
     this.bite = Math.max(0, this.bite - dt)
-    this.turn = Math.max(0, this.turn - dt)
+    this.turn = Math.max(0, this.turn - dt / type.turnTime)
+    this.blinkIn -= dt
+    if (this.blinkIn < 0) this.blinkIn = random(2.8, 7)
+    this.rhythm += dt * this.tempo * (this.kind === 3 ? 3.3 : 1.65)
     const chase = !!meal
+    this.wanderTime -= dt
     if (
+      this.wanderTime <= 0 ||
       Math.hypot(this.target.x - this.x, this.target.y - this.y) < 60 ||
       this.target.x < 0 ||
       this.target.x > width
     ) {
+      this.wanderTime = random(5, 10)
       this.target = {
         x: random(width * 0.13, width * 0.87),
         y: random(135, 585),
@@ -50,31 +108,70 @@ export class Swimmer {
     }
     const goal = chase ? meal : this.target
     const clearance = length * (type.mouth + 0.16)
-    let dir = Math.sign(goal.x - this.x) || this.facing
-    if (chase && goal.x < clearance) dir = -1
-    if (chase && goal.x > width - clearance) dir = 1
-    const dx = goal.x - this.x - (chase ? dir * length * type.mouth : 0)
+    if (!meal) this.approach = 0
+    else if (goal.x < clearance) this.approach = -1
+    else if (goal.x > width - clearance) this.approach = 1
+    else this.approach ||= Math.sign(goal.x - this.x) || this.facing
+    const dx = goal.x - this.x - this.approach * length * type.mouth
     const dy = goal.y - this.y + (chase ? type.lift * length : 0)
-    const speed = chase
-      ? 295
-      : type.speed * (1 + 0.24 * Math.sin(this.phase * 0.55))
-    const gain = speed / Math.max(55, Math.hypot(dx, dy))
-    const ease = 1 - Math.exp(-dt * (chase ? 7 : 2))
-    this.vx += (dx * gain - this.vx) * ease
-    this.vy += (dy * gain - this.vy) * ease
+    const distance = Math.hypot(dx, dy)
+    const stroke = Math.sin(this.rhythm)
+    const pace =
+      this.kind === 3
+        ? 0.42 + 1.75 * Math.max(0, stroke) ** 2
+        : 1 + 0.32 * stroke
+    const speed = chase ? 180 + type.speed : type.speed * pace * this.tempo
+    const gain = speed / Math.max(chase ? 40 : 85, distance)
+    const ease = 1 - Math.exp(-dt * (chase ? 10 : this.kind === 3 ? 4 : 2))
+    let drift = 0
+    let separation = 0
+    if (!chase) {
+      drift = stroke * type.drift
+      for (const other of neighbors) {
+        if (other === this) continue
+        const gapX = this.x - other.x
+        const gapY = (this.y - other.y) * 1.4
+        const space =
+          (length + species[other.kind].width * other.size * scale) * 0.49
+        const gap = Math.hypot(gapX, gapY)
+        if (gap >= space) continue
+        const push = (1 - gap / space) / Math.max(1, gap)
+        separation += gapX * push * 105
+        drift += gapY * push * 215
+      }
+      drift += Math.max(0, 120 - this.y) - Math.max(0, this.y - 590)
+    }
+    this.vx += (dx * gain + separation - this.vx) * ease
+    this.vy += (dy * gain + drift - this.vy) * ease
     if (
       !this.turn &&
-      (chase ? dir !== this.facing : this.vx * this.facing < -8)
+      (chase ? this.approach !== this.facing : this.vx * this.facing < -8)
     ) {
       this.facing *= -1
-      this.turn = 0.36
+      this.turn = 1
     }
     this.x = clamp(this.x + this.vx * dt, length * 0.16, width - length * 0.16)
     this.y = clamp(this.y + this.vy * dt, 56, 710)
-    this.phase += dt * (2.2 + Math.hypot(this.vx, this.vy) * 0.019)
-    if (chase && Math.hypot(dx, dy) < 26 && this.turn < 0.18) {
+    this.phase +=
+      dt * (type.beat * this.tempo + Math.hypot(this.vx, this.vy) * 0.022)
+    this.gape = chase ? clamp(1 - distance / 95, 0, 1) : 0
+    if (
+      chase &&
+      distance < 14 &&
+      this.turn < 0.12 &&
+      this.facing === this.approach
+    ) {
       this.bite = 0.65
-      this.target = { x: width * 0.5, y: random(160, 490) }
+      this.approach = 0
+      this.wanderTime = 6
+      this.target = {
+        x: clamp(
+          this.x + this.facing * width * 0.28,
+          width * 0.16,
+          width * 0.84,
+        ),
+        y: random(110, 590),
+      }
       return meal
     }
   }
