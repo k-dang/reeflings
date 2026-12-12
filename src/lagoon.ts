@@ -1,6 +1,14 @@
+// Each species has one trait: digest is seconds between meals, growth multiplies
+// size gained per meal, pearls is pearls per meal and golden fish drop mature
+// pearls from their first meal.
 export const species = [
   {
     name: 'Veiltail',
+    trait: 'Gold from the start',
+    digest: 3,
+    growth: 1,
+    pearls: 1,
+    golden: true,
     cost: 50,
     width: 335,
     speed: 65,
@@ -12,6 +20,11 @@ export const species = [
   },
   {
     name: 'Rosetail',
+    trait: 'Grows twice as fast',
+    digest: 3,
+    growth: 2,
+    pearls: 1,
+    golden: false,
     cost: 30,
     width: 180,
     speed: 88,
@@ -23,6 +36,11 @@ export const species = [
   },
   {
     name: 'Puffer',
+    trait: 'Two pearls a meal',
+    digest: 3,
+    growth: 1,
+    pearls: 2,
+    golden: false,
     cost: 60,
     width: 177,
     speed: 46,
@@ -34,6 +52,11 @@ export const species = [
   },
   {
     name: 'Darter',
+    trait: 'Digests in 1.5s',
+    digest: 1.5,
+    growth: 1,
+    pearls: 1,
+    golden: false,
     cost: 20,
     width: 196,
     speed: 120,
@@ -45,6 +68,11 @@ export const species = [
   },
   {
     name: 'Lanternfish',
+    trait: 'Glow makes moon pearls',
+    digest: 3,
+    growth: 1,
+    pearls: 1,
+    golden: false,
     cost: 100,
     width: 188,
     speed: 60,
@@ -56,6 +84,11 @@ export const species = [
   },
   {
     name: 'Moonwing',
+    trait: 'Double moons in glow',
+    digest: 3,
+    growth: 1,
+    pearls: 1,
+    golden: false,
     cost: 140,
     width: 220,
     speed: 78,
@@ -186,7 +219,7 @@ export class Swimmer {
       this.facing === this.approach
     ) {
       this.bite = 0.65
-      this.digestion = 3
+      this.digestion = type.digest
       this.approach = 0
       this.wanderTime = 6
       this.target = {

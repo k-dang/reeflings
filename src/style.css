@@ -187,6 +187,7 @@ section button {
   font-size: 0.9em;
   padding: 0.65em 0.1em;
   border-radius: 1em;
+  vertical-align: top;
 }
 section button:hover,
 section button[aria-pressed='true'] {
@@ -201,6 +202,11 @@ section i {
 small {
   display: block;
   color: var(--gold);
+  margin-top: 0.3em;
+}
+section em {
+  display: block;
+  font: normal max(12px, 0.75em) / 1.25 system-ui;
   margin-top: 0.3em;
 }
 aside {

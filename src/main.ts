@@ -520,24 +520,28 @@ app.ticker.add((ticker) => {
         tutorial = 2
         hint('Tap a glowing pearl to collect it')
       }
-      const mature = fish.size >= 1.1
+      const type = species[fish.kind]
+      const wasGrown = fish.size >= 1.1
       fish.size = Math.min(
         1.15,
-        (Math.round(fish.size * 100) + (richFood ? 10 : 5)) / 100,
+        (Math.round(fish.size * 100) + (richFood ? 10 : 5) * type.growth) /
+          100,
       )
-      if (!mature && fish.size >= 1.1 && !wave && !grotto)
-        hint(species[fish.kind].name + ' matured · Golden pearls are worth 20')
+      if (!wasGrown &&fish.size >= 1.1 && !type.golden && !wave && !grotto)
+        hint(type.name + ' matured · Golden pearls are worth 20')
+      const mature = fish.size >= 1.1 || type.golden
       const lit =
         grotto &&
         lanterns.some((l) => Math.hypot(l.x - fish.x, l.y - fish.y) <= range(l))
       const double =
-        fish.kind === 5 && fish.size >= 1.1 && grotto && (lit || tide === 3)
-      const lunar = lit && (fish.size >= 1.1 || fish.kind === 4)
-      dropPearl(
-        fish.x,
-        fish.y + 25,
-        double ? 40 : lunar ? 30 : fish.size >= 1.1 ? 20 : 10,
-      )
+        fish.kind === 5 && mature && grotto && (lit || tide === 3)
+      const lunar = lit && (mature || fish.kind === 4)
+      for (let n = 0; n < type.pearls; n++)
+        dropPearl(
+          fish.x + (n - (type.pearls - 1) / 2) * 36,
+          fish.y + 25,
+          double ? 40 : lunar ? 30 : mature ? 20 : 10,
+        )
       save()
       tone(425)
       if (!options.reduced) mealBubbles.push({ x: eaten.x, y: eaten.y, age: 0 })
@@ -606,8 +610,7 @@ function menu(id = 'feed') {
       if (i >= 4 && !school.some((v) => v.fish.kind === i)) return
       if (i === 4) panel.append(document.createElement('br'))
       const button = document.createElement('button')
-      button.innerHTML =
-        '<i></i>' + s.name + '<small>' + s.cost + ' pearls</small>'
+      button.innerHTML = `<i></i>${s.name}<em>${s.trait}</em><small>${s.cost} pearls</small>`
       button.querySelector('i')!.style.backgroundPosition =
         (i % 2) * 100 + '% ' + Math.floor(i / 2) * 100 + '%'
       if (i >= 4) {
@@ -836,7 +839,8 @@ canvas.onpointerdown = (e) => {
   if (index >= 0) {
     collect(index)
   } else {
-    if (pearls.length + food.length >= 24) {
+    const owed = food.reduce((n, p) => n + species[p.eater.kind].pearls, 0)
+    if (pearls.length + owed >= 24) {
       hint('Collect some pearls to make room for more')
       return
     }

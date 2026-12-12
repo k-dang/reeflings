@@ -30,7 +30,14 @@ Tab moves between menus and actions. During a challenge, use the letter badges o
 
 Press Escape to close a menu or open the pause screen. Music starts after your first interaction. Pause to change music, sound effects and reduced motion. Reduced motion defaults to the device preference and still allows fish and challenge targets to swim.
 
-Tap open water to feed a nearby fish. Fish grow with each meal and take three seconds to digest it. Each meal produces a pearl worth 10, or 20 for a mature fish. Tap pearls to collect them. The aquarium holds 24 loose pearls, including those from pending meals. The Fish menu lets you build a school of 16, plus two reserved spots for the grotto unlocks.
+Tap open water to feed a nearby fish. Fish grow with each meal and take three seconds to digest it. Each meal produces a pearl worth 10, or 20 for a mature fish. Mature fish are full grown and drop gold pearls. Tap pearls to collect them. The aquarium holds 24 loose pearls, including those from pending meals. The Fish menu lets you build a school of 16, plus two reserved spots for the grotto unlocks. Each fish has one trait, shown under its name:
+
+| Fish     | Cost | Trait                                                     |
+| -------- | ---- | --------------------------------------------------------- |
+| Darter   | 20   | Digests in 1.5 seconds, so it is ready to eat again sooner |
+| Rosetail | 30   | Grows twice as fast                                       |
+| Veiltail | 50   | Drops gold pearls from its first meal                     |
+| Puffer   | 60   | Drops two pearls per meal but swims slowly                |
 
 Open Reef to plant three corals for 100, 200 and 300 pearls. Each planting starts a kelp wave. Tap all the green tangles before any reach the sand. Retry a missed wave for free. After the last planting, keep playing in the restored lagoon.
 
