@@ -2,6 +2,8 @@ import { limit, mealInterval, raidStages, species } from './lagoon'
 import { corals, tides } from './reef'
 
 const key = 'lagoon-v1'
+const lessons = ['feed', 'collect', 'hunger', 'scent', 'raid', 'reef'] as const
+export type Lesson = (typeof lessons)[number]
 const integer = (n: number, max = Number.MAX_SAFE_INTEGER) =>
   Number.isSafeInteger(n) && n >= 0 && n <= max
 
@@ -9,6 +11,7 @@ export function parseSave(raw: string) {
   const data = JSON.parse(raw)
   const {
     version = 1,
+    learned = lessons,
     coins,
     kinds,
     sizes = [],
@@ -28,6 +31,8 @@ export function parseSave(raw: string) {
   } = data
   if (
     version !== 1 ||
+    !Array.isArray(learned) ||
+    !learned.every((lesson) => lessons.includes(lesson)) ||
     !integer(coins) ||
     !Array.isArray(kinds) ||
     !kinds.length ||
@@ -77,6 +82,7 @@ export function parseSave(raw: string) {
     throw Error('Invalid Reeflings save')
   return {
     version,
+    learned: learned as Lesson[],
     coins,
     kinds,
     sizes,
