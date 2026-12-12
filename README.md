@@ -26,7 +26,7 @@ In development, press **F** outside a challenge to hide or show the performance 
 
 ## Controls
 
-Use the arrow keys to aim and Enter to feed. Press C to collect the oldest loose pearl. Tab moves between menus and actions. During a challenge, use the letter badges on kelp and smiling jellyfish. Avoid jellyfish marked ×.
+Tab moves between menus and actions. During a challenge, use the letter badges on kelp and smiling jellyfish. Avoid jellyfish marked ×.
 
 Press Escape to close a menu or open the pause screen. Music starts after your first interaction. Pause to change music, sound effects and reduced motion. Reduced motion defaults to the device preference and still allows fish and challenge targets to swim.
 

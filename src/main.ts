@@ -101,15 +101,11 @@ let width = 1600,
   time = 0,
   stopped = false
 const settings = document.querySelector<HTMLDialogElement>('#settings')!
-const aim = $('#aim')
-let aimX = 0.5,
-  aimY = 0.35
 document.addEventListener(
   'pointerdown',
   () => {
     unlockAudio()
     document.body.classList.remove('keyboard')
-    aim.hidden = true
   },
   { capture: true },
 )
@@ -357,7 +353,6 @@ function startWave() {
       ? 'Guide every blue jellyfish · Avoid red ones'
       : 'Tap every green kelp ball before it reaches the sand',
   )
-  aim.hidden = true
   wave = new Wave(grotto ? tide : restored, grotto, companion === 1, (won) => {
     wave = undefined
     $('nav').inert = false
@@ -812,44 +807,12 @@ document.addEventListener('keydown', (e) => {
     panel.hidden ? togglePause() : menu()
     return
   }
-  if (wave) {
-    if (!e.repeat && /^[a-z]$/i.test(e.key))
-      document
-        .querySelector<HTMLButtonElement>(
-          '#wave button:not([hidden])[data-key="' + e.key.toUpperCase() + '"]',
-        )
-        ?.click()
-    return
-  }
-  if (!panel.hidden) return
-  if (e.key.toLowerCase() === 'c' && !e.repeat && pearls.length) collect(0)
-  if (e.key.startsWith('Arrow')) {
-    e.preventDefault()
-    canvas.focus()
-    aimX = clamp(
-      aimX +
-        (Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')) * 0.04,
-      0.04,
-      0.96,
-    )
-    aimY = clamp(
-      aimY +
-        (Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')) * 0.04,
-      0.08,
-      0.68,
-    )
-    aim.hidden = false
-    aim.style.left = aimX * 100 + '%'
-    aim.style.top = aimY * 100 + '%'
-  }
-  if (
-    e.key === 'Enter' &&
-    !e.repeat &&
-    (e.target === canvas || e.target === document.body)
-  ) {
-    e.preventDefault()
-    interact(aimX * width, aimY * 900)
-  }
+  if (wave && !e.repeat && /^[a-z]$/i.test(e.key))
+    document
+      .querySelector<HTMLButtonElement>(
+        '#wave button:not([hidden])[data-key="' + e.key.toUpperCase() + '"]',
+      )
+      ?.click()
 })
 document.querySelectorAll<HTMLButtonElement>('nav button').forEach(
   (b) =>
@@ -865,9 +828,8 @@ canvas.onpointerdown = (e) => {
     return
   }
   notice.hidden = true
-  interact(e.clientX / app.stage.scale.x, e.clientY / app.stage.scale.y)
-}
-function interact(x: number, y: number) {
+  const x = e.clientX / app.stage.scale.x
+  const y = e.clientY / app.stage.scale.y
   const index = pearls.findIndex(
     (p) => Math.hypot(p.x - x, p.y - y) < Math.max(36, 24 / app.stage.scale.x),
   )
@@ -918,7 +880,6 @@ play.onclick = () => {
   opening = false
   home.hidden = true
   document.body.classList.remove('opening')
-  canvas.tabIndex = 0
   tone(650)
   if (!returning) tutorial = 1
   hint(

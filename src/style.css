@@ -406,23 +406,6 @@ dialog button {
   max-height: 92dvh;
   overflow: auto;
 }
-#aim {
-  position: fixed;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  width: 30px;
-  height: 30px;
-  border: 2px solid white;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 2px #00344c,
-    inset 0 0 0 1px #00344c;
-  background: radial-gradient(#ffca69 14%, transparent 16%);
-}
-canvas:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: -2px;
-}
 #wave span {
   display: none;
   position: absolute;
