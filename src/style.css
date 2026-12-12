@@ -580,11 +580,23 @@ dialog button {
   align-items: center;
   text-align: left;
   gap: 1em;
+  margin: 0.8em 0;
+}
+#guide {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
 }
 #guide i {
   flex: none;
+  width: 4.5em;
+  height: 4.5em;
+}
+#guide p:nth-of-type(1) i {
+  background-image: url(/icons.webp);
+  background-position: 0 0;
 }
 #guide p:nth-of-type(2) i {
+  background-image: url(/icons.webp);
   background-position: 100% 100%;
 }
 #guide p:nth-of-type(3) i {
