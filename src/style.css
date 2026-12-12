@@ -1,0 +1,222 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --unit: clamp(12px, min(2.55vh, 4.6vw), 24px);
+  --bottom: max(2.5vh, env(safe-area-inset-bottom));
+  --edge: max(2vw, env(safe-area-inset-left), 14px);
+  --gold: #ffdb80;
+  --glass: linear-gradient(#135666, #032e3b 52%, #052333);
+  --rim:
+    inset 0 0 0 2px #75451c, inset 0 0 0 3px #ffe798,
+    inset 0 4px 10px #ffd88a66, 0 4px 8px #011d3580;
+}
+body {
+  margin: 0;
+  background: #043b51;
+  color: #fff3cc;
+  font:
+    bold var(--unit) Georgia,
+    serif;
+  user-select: none;
+}
+canvas,
+#lighting {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+canvas {
+  cursor: crosshair;
+}
+#lighting {
+  pointer-events: none;
+  transition: background 1s;
+  mix-blend-mode: hard-light;
+}
+.sunset {
+  background: linear-gradient(135deg, #ff9e54ab, #b44c8155, #3a236ca6);
+}
+.moonlight {
+  background: linear-gradient(150deg, #254f91ba, #161343cf);
+}
+button,
+output,
+nav,
+section,
+aside {
+  color: inherit;
+  font: inherit;
+  background: var(--glass);
+  border: 2px solid var(--gold);
+  box-shadow: var(--rim);
+  border-radius: 3em;
+  position: fixed;
+}
+button {
+  cursor: pointer;
+  padding: 0;
+  transition:
+    filter 0.15s,
+    transform 0.15s;
+}
+button:hover {
+  filter: brightness(1.2);
+}
+button:active {
+  transform: scale(0.95);
+}
+button:focus-visible {
+  outline: 3px solid white;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+output,
+#pause {
+  top: max(2.2vh, env(safe-area-inset-top), 12px);
+  height: 3em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+output {
+  left: var(--edge);
+  padding: 0 1.3em 0 0.55em;
+  gap: 0.25em;
+}
+output span {
+  font-size: 1.55em;
+  text-shadow: 0 2px #012;
+}
+#pause {
+  right: var(--edge);
+  width: 3em;
+}
+b {
+  border-inline: 0.28em solid;
+  height: 1.05em;
+  width: 0.9em;
+  border-radius: 0.08em;
+}
+.play b {
+  border: 0.57em solid transparent;
+  border-left: 0.86em solid;
+  width: 0;
+  height: 0;
+  margin-left: 0.72em;
+}
+nav,
+section,
+aside {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+nav {
+  bottom: var(--bottom);
+  padding: 0.28em 1.5em;
+  display: flex;
+  align-items: center;
+  border-radius: 4em;
+}
+nav:before,
+nav:after {
+  content: '✦';
+  color: var(--gold);
+  position: absolute;
+  left: 0.46em;
+}
+nav:after {
+  left: auto;
+  right: 0.46em;
+}
+nav button,
+section button {
+  position: relative;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  width: min(6.3em, 25vw);
+  height: 5.2em;
+  border-radius: 2.6em;
+  padding-bottom: 0.35em;
+  text-shadow: 0 2px #012;
+}
+nav button[aria-pressed='true'] {
+  color: #482509;
+  background: radial-gradient(#fffed9 30%, #ffe795 65%, #d98818);
+  box-shadow:
+    inset 0 0 0 2px #fff7b9,
+    0 0 11px #ffc340;
+  text-shadow: none;
+}
+i {
+  display: block;
+  margin: auto;
+  height: 3.5em;
+  width: 3.5em;
+  background: url(/icons.png) 0 0 / 200% 200%;
+}
+output i {
+  background-position: 100% 100%;
+  width: 2.55em;
+  height: 2.55em;
+}
+#fish i {
+  background-position: 100% 0;
+}
+#reef i {
+  background-position: 0 100%;
+}
+section,
+aside {
+  bottom: calc(var(--bottom) + 6.6em);
+  border-radius: 1.4em;
+  padding: 0.8em;
+  width: max-content;
+  max-width: 96vw;
+}
+section button {
+  height: auto;
+  width: min(6em, 22vw);
+  font-size: 0.9em;
+  padding: 0.65em 0.1em;
+  border-radius: 1em;
+}
+section button:hover,
+section button[aria-pressed='true'] {
+  background: #ffffff20;
+}
+section i {
+  background-image: url(/fish.png);
+  width: 5em;
+  max-width: 100%;
+  height: 2.5em;
+}
+small {
+  display: block;
+  color: var(--gold);
+  margin-top: 0.3em;
+}
+aside {
+  pointer-events: none;
+  padding: 0.62em 1.4em;
+  font: 600 max(14px, 0.77em) system-ui;
+  bottom: calc(var(--bottom) + 8.4em);
+  background: #032e3bee;
+  border: 1px solid #ffdf92aa;
+  box-shadow: 0 2px 12px #002a4555;
+}
+section:not([hidden]) + aside {
+  display: none;
+}
+@media (max-height: 500px) {
+  :root {
+    --unit: 12px;
+  }
+}

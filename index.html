@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Pearl Lagoon</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas
+      aria-label="Lagoon. Tap the water to feed your fish and tap pearls to collect them."
+    ></canvas>
+    <div id="lighting"></div>
+    <output><i></i><span>0</span></output>
+    <button id="pause" aria-label="Pause"><b></b></button>
+    <nav aria-label="Aquarium">
+      <button id="feed" aria-pressed="true"><i></i>Feed</button>
+      <button id="fish" aria-pressed="false"><i></i>Fish</button>
+      <button id="reef" aria-pressed="false"><i></i>Reef</button>
+    </nav>
+    <section hidden></section>
+    <aside role="status">Opening the lagoon…</aside>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
