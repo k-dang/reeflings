@@ -12,7 +12,9 @@ The browser loads WebP assets from `public`. Keep the full-resolution PNG origin
 
 Cloudflare Workers serves the contents of `dist` as static assets. Workers Builds is configured to run `bun run build` and then `bun run cf deploy dist` on pushes to `main`. The Worker name comes from the package name.
 
-After a push, check the [Reeflings commit history](https://github.com/k-dang/reeflings/commits/main/) for the Cloudflare build check. If no build appears, verify that the Cloudflare Workers and Pages GitHub App has access to `k-dang/reeflings`.
+After a push, check the [Reeflings commit history](https://github.com/k-dang/reeflings/commits/main/) for the Cloudflare build check. To verify the deployment from the CLI, run `bun run cf builds list --worker b0d612059cc442248c223c69c864ad8a` and look for a successful build matching `git rev-parse HEAD`.
+
+If no build appears, verify that the Cloudflare Workers and Pages GitHub App has access to `k-dang/reeflings` in [GitHub settings](https://github.com/settings/installations).
 
 For a local check, run `bun run build` and `bun run cf deploy dist --dry-run`. To publish manually from an authorized Cloudflare account, run `bun run deploy`.
 
