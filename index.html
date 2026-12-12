@@ -6,12 +6,42 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>Pearl Lagoon</title>
+    <title>Reeflings</title>
+    <meta
+      name="description"
+      content="Raise colorful fish, collect pearls, and restore a coral reef in Reeflings, a free aquarium game for all ages. Play right in your browser."
+    />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
-  <body>
+  <body class="opening">
+    <main id="home">
+      <h1>
+        <img src="/reeflings.webp" alt="Reeflings" fetchpriority="high" />
+      </h1>
+      <button id="play" disabled>Loading…</button>
+      <div id="actions" hidden>
+        <button id="help">How to play</button>
+        <button id="manage">Settings</button>
+      </div>
+    </main>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <h1 id="guide-title">How to play</h1>
+      <p>
+        <i></i>Tap open water to feed a fish. Give it three seconds to digest
+        before its next meal.
+      </p>
+      <p>
+        <i></i>Tap pearls to collect them. Mature fish drop gold ones worth
+        twice as much.
+      </p>
+      <p>
+        <i></i>Spend 100 pearls in Reef to plant your first coral. Clear the
+        drifting kelp before it hits the sand.
+      </p>
+      <form method="dialog"><button>Got it</button></form>
+    </dialog>
     <canvas
-      tabindex="0"
+      tabindex="-1"
       aria-label="Lagoon. Arrow keys to aim, Enter to feed, C to collect a pearl. Escape opens settings."
     ></canvas>
     <div id="lighting"></div>
@@ -56,7 +86,35 @@
         the × marks.
       </p>
       <button id="resume" autofocus>Resume</button>
+      <button id="home-link">Main menu</button>
+      <details>
+        <summary>Manage save</summary>
+        <button id="export">Export save</button>
+        <button id="import">Import save</button>
+        <input id="file" type="file" accept=".json" hidden />
+        <button id="reset">New game</button>
+        <p id="save-status" role="status"></p>
+      </details>
     </dialog>
-    <script type="module" src="/src/main.ts"></script>
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <h1 id="confirm-title">Replace progress?</h1>
+      <p>
+        Your current lagoon will be replaced. Export your save first if you want
+        to keep it.
+      </p>
+      <form method="dialog">
+        <button value="cancel" autofocus>Cancel</button>
+        <button id="replace" value="replace">Replace</button>
+      </form>
+    </dialog>
+    <script type="module">
+      import('/src/main.ts').catch((error) => {
+        console.error(error)
+        const play = document.querySelector('#play')
+        play.textContent = 'Retry loading'
+        play.disabled = false
+        play.onclick = () => location.reload()
+      })
+    </script>
   </body>
 </html>

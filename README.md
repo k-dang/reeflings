@@ -1,6 +1,12 @@
-# Pearl Lagoon
+# Reeflings
+
+Reeflings is a free browser game for all ages. Raise a school of fish, restore the corals of Pearl Lagoon, and guide jellyfish through Moonlit Grotto.
 
 Run `bun install` and `bun run dev` to play locally. Run `bun run build` to type-check and create a static site in `dist`.
+
+The browser loads WebP assets from `public`. Keep the full-resolution PNG originals in `art` outside the deployed build.
+
+Choose **Play** for a new lagoon or **Continue** to resume. Under **Settings → Manage save**, export a JSON backup before changing browsers or moving to a new domain. Importing a backup or starting a new game asks for confirmation before replacing local progress.
 
 In development, press **F** outside a challenge to hide or show the performance meter. It reports frames per second and the average time between frames over the last sample of about one second. For 60 FPS, aim for 16.7 ms per frame.
 

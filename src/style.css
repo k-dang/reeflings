@@ -160,7 +160,7 @@ i {
   margin: auto;
   height: 3.5em;
   width: 3.5em;
-  background: url(/icons.png) 0 0 / 200% 200%;
+  background: url(/icons.webp) 0 0 / 200% 200%;
 }
 output i {
   background-position: 100% 100%;
@@ -193,7 +193,7 @@ section button[aria-pressed='true'] {
   background: #ffffff20;
 }
 section i {
-  background-image: url(/fish.png);
+  background-image: url(/fish.webp);
   width: 5em;
   max-width: 100%;
   height: 2.5em;
@@ -253,7 +253,7 @@ section .plant {
 }
 .plant i,
 dialog i {
-  background-image: url(/reef.png);
+  background-image: url(/reef.webp);
   width: 4em;
   height: 4em;
   margin: 0;
@@ -280,7 +280,7 @@ section div {
   top: 0;
   width: clamp(58px, 11vmin, 110px);
   aspect-ratio: 1;
-  background: url(/reef.png) 100% 100% / 200% 200%;
+  background: url(/reef.webp) 100% 100% / 200% 200%;
   border: none;
   box-shadow: none;
   filter: drop-shadow(0 3px 4px #03253388);
@@ -344,7 +344,7 @@ dialog button {
   left: 0;
   width: clamp(60px, 12vmin, 115px);
   aspect-ratio: 1;
-  background: url(/friends.png) 0 100% /200% 200%;
+  background: url(/friends.webp) 0 100% /200% 200%;
   border: none;
   box-shadow: none;
   filter: drop-shadow(0 2px 5px #001c4599);
@@ -355,7 +355,7 @@ dialog button {
   background-position: 100% 100%;
 }
 section .companion i {
-  background-image: url(/friends.png);
+  background-image: url(/friends.webp);
   width: 3em;
   height: 3em;
 }
@@ -478,5 +478,98 @@ canvas:focus-visible {
   }
   #settings {
     padding: 1em;
+  }
+}
+
+.opening > :is(output, #pause, #goal, nav, aside) {
+  display: none;
+}
+#home:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(#032b4610, #002c4c29 50%, #00203855);
+  gap: 2.2vh;
+}
+#home h1 {
+  width: min(72vw, 155vh, 1040px);
+  margin: 0 0 3vh;
+  filter: drop-shadow(0 0.18em 0.16em #01243677);
+  animation: float 6s ease-in-out infinite;
+}
+#home img {
+  display: block;
+  width: 100%;
+}
+#home button {
+  position: relative;
+}
+#play {
+  min-width: 7.4em;
+  padding: 0.46em 1.1em;
+  background: linear-gradient(#fff9c6, #ffdf79 50%, #efa636);
+  color: #442609;
+  font-size: clamp(22px, 4.5vmin, 43px);
+  text-shadow: 0 1px #fff;
+  box-shadow:
+    var(--rim),
+    0 4px #73411d;
+}
+#actions button {
+  padding: 0.7em 1.35em;
+  font-size: max(16px, 1em);
+  margin: 4px;
+}
+#guide p {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 1em;
+}
+#guide i {
+  flex: none;
+}
+#guide p:nth-of-type(2) i {
+  background-position: 100% 100%;
+}
+#guide p:nth-of-type(3) i {
+  background-position: 0 100%;
+}
+#settings details {
+  margin-top: 1em;
+  font-size: max(0.8em, 15px);
+}
+#settings summary {
+  cursor: pointer;
+}
+#settings details button {
+  margin-top: 1em;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-1vh) rotate(-1deg);
+  }
+}
+.reduced #home h1 {
+  animation: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  #home h1 {
+    width: 96vw;
+  }
+}
+@media (max-height: 500px) {
+  #home h1 {
+    width: min(64vw, 126vh);
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #home h1 {
+    animation: none;
   }
 }

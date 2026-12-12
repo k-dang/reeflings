@@ -1,3 +1,4 @@
+import { manageSave, parseSave } from './saves'
 import { scenery } from './scenery'
 import { mix, options, score, tone, unlockAudio } from './audio'
 import { FishView, fishTextures } from './fish-view'
@@ -38,7 +39,7 @@ const [reef, atlas, icons, turns, plants, moon, friends, kelp] =
       'moonfish',
       'friends',
       'kelp',
-    ].map((name) => Assets.load<Texture>('/' + name + '.png')),
+    ].map((name) => Assets.load<Texture>('/' + name + '.webp')),
   )
 atlas.source.autoGenerateMipmaps = true
 icons.source.autoGenerateMipmaps = true
@@ -81,6 +82,12 @@ const notice = $('aside')
 const balance = $('output span')
 const goal = $('#goal') as HTMLButtonElement
 const victory = document.querySelector<HTMLDialogElement>('#victory')!
+const home = $('#home')
+const play = document.querySelector<HTMLButtonElement>('#play')!
+let opening = true,
+  returning = false,
+  corrupt = false,
+  tutorial = 0
 let timer: number
 function hint(message: string) {
   notice.textContent = message
@@ -150,7 +157,9 @@ let grotto = false,
 let plantedAt = -10
 let activeMenu = 'feed'
 try {
-  const saved = JSON.parse(localStorage.getItem('lagoon-v1') || 'null')
+  const raw = localStorage.getItem('lagoon-v1')
+  const saved = raw ? parseSave(raw) : null
+  returning = !!saved
   if (saved) {
     if (saved.options) Object.assign(options, saved.options)
     if (saved.loose) loose = saved.loose
@@ -170,7 +179,7 @@ try {
     } = saved)
   }
 } catch {
-  hint('Playing without saved progress')
+  corrupt = true
 }
 const tideReady = () => tide < tides.length && moonPearls >= tides[tide]
 function refreshGoal() {
@@ -195,10 +204,12 @@ function refreshGoal() {
 }
 function save() {
   refreshGoal()
+  if ((opening && !returning) || corrupt) return
   try {
     localStorage.setItem(
       'lagoon-v1',
       JSON.stringify({
+        version: 1,
         coins,
         light,
         kinds: school.map((s) => s.fish.kind),
@@ -221,7 +232,7 @@ function save() {
 }
 if (grotto) {
   try {
-    water.texture = await Assets.load<Texture>('/grotto.png')
+    water.texture = await Assets.load<Texture>('/grotto.webp')
   } catch {
     grotto = false
   }
@@ -272,6 +283,14 @@ function collect(index: number) {
   ).onfinish = () => reward.remove()
   p.sprite.destroy()
   coins += value
+  if (tutorial === 2) {
+    tutorial = 3
+    hint('Buy a fish in Fish, or save 100 pearls for your first coral')
+  }
+  if (tutorial === 3 && coins >= 100) {
+    tutorial = 0
+    hint('Open Reef to plant your first coral')
+  }
   if (p.value >= 30 && tide < tides.length && !wave)
     moonPearls = Math.min(tides[tide], moonPearls + (p.value === 40 ? 2 : 1))
   save()
@@ -296,7 +315,7 @@ async function travel() {
   const destination = !grotto
   try {
     const texture = destination
-      ? await Assets.load<Texture>('/grotto.png')
+      ? await Assets.load<Texture>('/grotto.webp')
       : reef
     if (stopped || wave || destination === grotto) return
     water.texture = texture
@@ -502,6 +521,10 @@ app.ticker.add((ticker) => {
     const eaten = fish.swim(dt, width, meal, scale, neighbors)
     if (eaten && meal) {
       food.splice(food.indexOf(meal), 1)
+      if (tutorial === 1) {
+        tutorial = 2
+        hint('Tap a glowing pearl to collect it')
+      }
       const mature = fish.size >= 1.1
       fish.size = Math.min(
         1.15,
@@ -526,7 +549,7 @@ app.ticker.add((ticker) => {
     }
     view.animate(scale)
   }
-  if (net && pearls[0]?.age >= 3) collect(0)
+  if (!opening && net && pearls[0]?.age >= 3) collect(0)
   for (const [i, p] of pearls.entries()) {
     p.age += dt
     p.y = Math.min(640 + 20 * Math.sin(p.x), p.y + dt * 98)
@@ -594,7 +617,7 @@ function menu(id = 'feed') {
         (i % 2) * 100 + '% ' + Math.floor(i / 2) * 100 + '%'
       if (i >= 4) {
         const icon = button.querySelector('i')!
-        icon.style.backgroundImage = 'url(/moonfish.png)'
+        icon.style.backgroundImage = 'url(/moonfish.webp)'
         icon.style.backgroundPositionY = '0%'
         icon.style.width = '3em'
         icon.style.height = '3em'
@@ -691,6 +714,9 @@ function menu(id = 'feed') {
 let resetMeter: (() => void) | undefined
 function togglePause() {
   stopped = !stopped
+  $('#resume').textContent = opening ? 'Back' : 'Resume'
+  $('#home-link').hidden = opening
+  $('#paused').textContent = opening ? 'Settings' : 'Lagoon paused'
   mix(stopped)
   refreshGoal()
   $('#wave').inert = stopped
@@ -771,7 +797,14 @@ if (import.meta.env.DEV) {
   })
 }
 document.addEventListener('keydown', (e) => {
-  if (victory.open || settings.open || e.altKey || e.ctrlKey || e.metaKey)
+  if (
+    opening ||
+    victory.open ||
+    settings.open ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey
+  )
     return
   document.body.classList.add('keyboard')
   if (e.key === 'Escape') {
@@ -826,7 +859,7 @@ document.querySelectorAll<HTMLButtonElement>('nav button').forEach(
     }),
 )
 canvas.onpointerdown = (e) => {
-  if (stopped || wave || e.button !== 0) return
+  if (opening || stopped || wave || e.button !== 0) return
   if (!panel.hidden) {
     menu()
     return
@@ -868,12 +901,36 @@ function interact(x: number, y: number) {
   }
   if (!options.reduced) ripples.push({ x, y, age: 0 })
 }
-hint(
-  grotto
-    ? 'Feed fish in the lantern glow for moon pearls'
-    : pending
-      ? 'Tap Retry to clear the kelp'
-      : restored === 3
-        ? 'Moonlit Grotto is open · Tap the top button to visit'
-        : 'Feed fish · Collect pearls · Plant three corals in Reef',
-)
+manageSave()
+play.disabled = false
+play.textContent = returning ? 'Continue' : 'Play'
+$('#actions').hidden = false
+$('#help').onclick = () =>
+  document.querySelector<HTMLDialogElement>('#guide')!.showModal()
+$('#manage').onclick = togglePause
+$('#home-link').onclick = () => location.reload()
+if (corrupt) {
+  play.textContent = 'Play without saving'
+  $('#save-status').textContent =
+    'Save could not be read. Export it for recovery, import a backup or start a new game.'
+}
+play.onclick = () => {
+  opening = false
+  home.hidden = true
+  document.body.classList.remove('opening')
+  canvas.tabIndex = 0
+  tone(650)
+  if (!returning) tutorial = 1
+  hint(
+    grotto
+      ? 'Feed fish in the lantern glow for moon pearls'
+      : pending
+        ? 'Tap Retry to clear the kelp'
+        : restored === 3
+          ? 'Moonlit Grotto is open · Tap the top button to visit'
+          : returning
+            ? 'Feed fish · Collect pearls · Plant three corals in Reef'
+            : 'Tap the water near a fish to feed it',
+  )
+  save()
+}

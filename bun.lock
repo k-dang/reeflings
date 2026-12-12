@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "pearl-lagoon",
+      "name": "reeflings",
       "dependencies": {
         "pixi.js": "8",
       },
