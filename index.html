@@ -28,14 +28,15 @@
       <h1 id="guide-title">How to play</h1>
       <p><i></i>Tap the water to feed hungry fish.</p>
       <p><i></i>Tap pearls to collect them. Spend them on new fish.</p>
-      <p><i></i>Plant coral in Reef. Tap kelp before it reaches the sand.</p>
-      <p><i></i>Overfeeding draws aliens. Tap them away fast!</p>
+      <p><i></i>Plant coral in Reef. Tap kelp or press its letter before it hits the sand.</p>
+      <p><i></i>Overfeeding draws aliens. Tap them or press A repeatedly!</p>
       <form method="dialog"><button>Got it</button></form>
     </dialog>
     <canvas
       aria-label="Lagoon. Tap open water to feed fish or tap a pearl to collect it. Escape opens settings."
     ></canvas>
     <div id="lighting"></div>
+    <div id="cue" role="status" hidden></div>
     <div id="wave"></div>
     <header>
       <output><i></i><span>0</span></output>
@@ -72,14 +73,6 @@
       <label>Music<input type="checkbox" id="music" /></label>
       <label>Sound effects<input type="checkbox" id="effects" /></label>
       <label>Reduce motion<input type="checkbox" id="reduced" /></label>
-      <p>
-        Tap open water to feed fish. Tap pearls to collect them.
-        Each meal lasts 75 seconds. Feed fish with red bars first.
-        Let the scent bar drain between meals. Tap the alien or press A
-        repeatedly to stop it eating your fish.
-        During a wave, press the letters on the kelp or smiling jellyfish. Avoid
-        the × marks.
-      </p>
       <button id="resume" autofocus>Resume</button>
       <button id="home-link">Main menu</button>
       <details id="traits">
