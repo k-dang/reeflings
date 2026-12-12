@@ -43,6 +43,28 @@ export const species = [
     drift: 8,
     turnTime: 0.36,
   },
+  {
+    name: 'Lanternfish',
+    cost: 100,
+    width: 188,
+    speed: 60,
+    mouth: 0.23,
+    lift: 0,
+    beat: 2.8,
+    drift: 23,
+    turnTime: 0.6,
+  },
+  {
+    name: 'Moonwing',
+    cost: 140,
+    width: 220,
+    speed: 78,
+    mouth: 0.17,
+    lift: -0.025,
+    beat: 2.5,
+    drift: 42,
+    turnTime: 0.7,
+  },
 ]
 export const initial = [3, 1, 2, 3, 1, 0, 0]
 export const limit = 16
@@ -60,6 +82,7 @@ export class Swimmer {
   gape = 0
   approach = 0
   bite = 0
+  digestion = 0
   vy = 0
   turn = 0
   target: Point
@@ -88,6 +111,7 @@ export class Swimmer {
     const type = species[this.kind]
     const length = type.width * this.size * scale
     this.bite = Math.max(0, this.bite - dt)
+    this.digestion = Math.max(0, this.digestion - dt)
     this.turn = Math.max(0, this.turn - dt / type.turnTime)
     this.blinkIn -= dt
     if (this.blinkIn < 0) this.blinkIn = random(2.8, 7)
@@ -162,6 +186,7 @@ export class Swimmer {
       this.facing === this.approach
     ) {
       this.bite = 0.65
+      this.digestion = 3
       this.approach = 0
       this.wanderTime = 6
       this.target = {

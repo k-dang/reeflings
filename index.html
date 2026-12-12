@@ -11,13 +11,21 @@
   </head>
   <body>
     <canvas
-      aria-label="Lagoon. Tap the water to feed your fish and tap pearls to collect them."
+      tabindex="0"
+      aria-label="Lagoon. Arrow keys to aim, Enter to feed, C to collect a pearl. Escape opens settings."
     ></canvas>
     <div id="lighting"></div>
+    <div id="aim" hidden></div>
     <div id="wave"></div>
     <output><i></i><span>0</span></output>
     <button id="goal"></button>
-    <button id="pause" aria-label="Pause"><b></b></button>
+    <button
+      id="pause"
+      aria-label="Pause and settings"
+      title="Pause and settings (Esc)"
+    >
+      <b></b>
+    </button>
     <nav aria-label="Aquarium">
       <button id="feed" aria-pressed="true"><i></i>Feed</button>
       <button id="fish" aria-pressed="false"><i></i>Fish</button>
@@ -25,14 +33,29 @@
     </nav>
     <section hidden></section>
     <aside role="status">Opening the lagoon…</aside>
-    <dialog>
+    <dialog id="victory" aria-labelledby="result">
       <i></i>
-      <h1>Reef restored!</h1>
+      <h1 id="result">Reef restored!</h1>
       <p>
-        All three corals are thriving. Your fish can keep growing in their new
-        home.
+        Moonlit Grotto is open. Visit with your school to meet a lanternfish and
+        help the jellyfish.
       </p>
-      <form method="dialog"><button>Keep swimming</button></form>
+      <form method="dialog">
+        <button id="travel">Visit Moonlit Grotto</button
+        ><button>Keep swimming</button>
+      </form>
+    </dialog>
+    <dialog id="settings" aria-labelledby="paused">
+      <h1 id="paused">Lagoon paused</h1>
+      <label>Music<input type="checkbox" id="music" /></label>
+      <label>Sound effects<input type="checkbox" id="effects" /></label>
+      <label>Reduce motion<input type="checkbox" id="reduced" /></label>
+      <p>
+        Use the arrow keys to aim and Enter to feed. Press C to collect a pearl.
+        During a wave, press the letters on the kelp or smiling jellyfish. Avoid
+        the × marks.
+      </p>
+      <button id="resume" autofocus>Resume</button>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

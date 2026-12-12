@@ -35,22 +35,59 @@ const poses = [
     tail: 0.39,
     front: 0.98,
   },
+  {
+    frame: [35, 145, 550, 350],
+    eye: [445, 161],
+    mouth: [502, 171],
+    fin: [324, 204],
+    tail: 0.42,
+    front: 1.12,
+  },
+  {
+    frame: [630, 85, 578, 455],
+    eye: [487, 231],
+    mouth: [544, 249],
+    fin: [378, 324],
+    tail: 0.55,
+    front: 0.88,
+  },
 ]
 
-export function fishTextures(side: Texture, front: Texture) {
+export function fishTextures(side: Texture, front: Texture, moon: Texture) {
   const cell = front.width / 2
-  return poses.map(({ frame }, i) => ({
-    side: new Texture({ source: side.source, frame: new Rectangle(...frame) }),
-    front: new Texture({
-      source: front.source,
-      frame: new Rectangle(
-        (i % 2) * cell,
-        Math.floor(i / 2) * cell,
-        cell,
-        cell,
-      ),
-    }),
-  }))
+  return poses.map(({ frame }, i) =>
+    i >= 4
+      ? {
+          side: new Texture({
+            source: moon.source,
+            frame: new Rectangle(...frame),
+          }),
+          front: new Texture({
+            source: moon.source,
+            frame: new Rectangle(
+              ((i - 4) * moon.width) / 2,
+              moon.height / 2,
+              moon.width / 2,
+              moon.height / 2,
+            ),
+          }),
+        }
+      : {
+          side: new Texture({
+            source: side.source,
+            frame: new Rectangle(...frame),
+          }),
+          front: new Texture({
+            source: front.source,
+            frame: new Rectangle(
+              (i % 2) * cell,
+              Math.floor(i / 2) * cell,
+              cell,
+              cell,
+            ),
+          }),
+        },
+  )
 }
 
 export class FishView extends Container {
@@ -66,7 +103,7 @@ export class FishView extends Container {
     super()
     const pose = poses[fish.kind]
     this.side = this.addChild(
-      new MeshPlane({ texture: textures.side, verticesX: 41, verticesY: 25 }),
+      new MeshPlane({ texture: textures.side, verticesX: 29, verticesY: 17 }),
     )
     this.front = this.addChild(
       new MeshPlane({ texture: textures.front, verticesX: 13, verticesY: 9 }),

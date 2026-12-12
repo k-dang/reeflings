@@ -24,48 +24,96 @@ export function createCorals(atlas: Texture) {
   return layer
 }
 
-export class KelpWave {
-  private knots: { button: HTMLButtonElement; age: number; lane: number }[] = []
+export const tides = [6, 10, 14]
+
+export class Wave {
+  private targets: {
+    button: HTMLButtonElement
+    age: number
+    lane: number
+    red: boolean
+  }[] = []
   private duration: number
   private count: number
 
   constructor(
     stage: number,
-    private onClear: () => void,
+    readonly grotto: boolean,
+    turtle: boolean,
+    private finish: (won: boolean) => void,
   ) {
-    this.duration = 5 - stage
-    this.count = 3 + stage * 2
+    this.duration = (grotto ? 4 - stage * 0.65 : 5 - stage) + (turtle ? 1.5 : 0)
+    this.count = (grotto ? 7 : 3) + stage * 2
     for (let i = 0; i < this.count; i++) {
       const button = document.createElement('button')
-      button.className = 'kelp'
-      button.setAttribute('aria-label', 'Clear kelp')
+      const red =
+        grotto &&
+        i !== this.count - 1 &&
+        (i % 3 === 1 || (stage === 2 && i === 5))
+      button.className = grotto ? (red ? 'jelly red' : 'jelly') : 'kelp'
+      const key = 'ASDFGHJKLQW'[i]
+      button.dataset.key = key
+      button.setAttribute('aria-keyshortcuts', key)
+      const badge = document.createElement('span')
+      badge.textContent = red ? '×' : key
+      button.append(badge)
+      button.setAttribute(
+        'aria-label',
+        grotto
+          ? red
+            ? 'Avoid red jellyfish'
+            : 'Guide blue jellyfish'
+          : 'Clear kelp',
+      )
       button.hidden = true
-      const knot = { button, age: -i * 0.55, lane: (i * 2) % this.count }
-      this.knots.push(knot)
+      const target = {
+        button,
+        age: -i * (grotto ? 0.47 : 0.55),
+        lane: (i * 2) % this.count,
+        red,
+      }
+      this.targets.push(target)
       button.onclick = () => {
-        this.knots.splice(this.knots.indexOf(knot), 1)
+        if (red) return this.end(false)
+        this.targets.splice(this.targets.indexOf(target), 1)
         button.remove()
-        if (!this.knots.length) this.onClear()
+        if (this.targets.every((t) => t.red)) this.end(true)
       }
       document.querySelector('#wave')!.append(button)
     }
   }
 
-  update(dt: number) {
-    for (const knot of this.knots) {
-      knot.age += dt
-      if (knot.age >= this.duration) {
-        for (const item of this.knots) item.button.remove()
-        this.knots = []
-        return false
+  private end(won: boolean) {
+    for (const item of this.targets) item.button.remove()
+    this.targets = []
+    this.finish(won)
+  }
+
+  update(dt: number, reduced: boolean) {
+    for (const target of this.targets) {
+      target.age += dt
+      const { button, lane, age, red } = target
+      if (age < 0) continue
+      if (age >= this.duration) {
+        if (!red) return this.end(false)
+        button.hidden = true
+        continue
       }
-      if (knot.age < 0) continue
-      const { button, lane, age } = knot
       button.hidden = false
       const x =
-        14 + (72 * lane) / (this.count - 1) + 5 * Math.sin(age * 2 + lane)
-      button.style.transform = `translate(${x}vw,${17 + (50 * age) / this.duration}vh) translate(-50%, -50%) rotate(${age}rad)`
+        14 +
+        (72 * lane) / (this.count - 1) +
+        (reduced ? 0 : 5 * Math.sin(age * 2 + lane))
+      const y = this.grotto
+        ? 66 - (48 * age) / this.duration
+        : 17 + (50 * age) / this.duration
+      const motion = reduced
+        ? ''
+        : this.grotto
+          ? 'scaleY(' + (1 + 0.1 * Math.sin(age * 7)) + ')'
+          : 'rotate(' + 0.2 * Math.sin(age * 3) + 'rad)'
+      button.style.transform =
+        'translate(' + x + 'vw,' + y + 'vh) translate(-50%, -50%) ' + motion
     }
-    return true
   }
 }

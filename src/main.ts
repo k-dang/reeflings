@@ -1,5 +1,7 @@
+import { scenery } from './scenery'
+import { mix, options, score, tone, unlockAudio } from './audio'
 import { FishView, fishTextures } from './fish-view'
-import { corals, createCorals, KelpWave } from './reef'
+import { corals, createCorals, Wave, tides } from './reef'
 import {
   Application,
   Assets,
@@ -17,49 +19,68 @@ const app = new Application()
 await app.init({
   canvas,
   resizeTo: window,
-  resolution: Math.min(devicePixelRatio, 2),
-  antialias: true,
+  resolution: Math.min(
+    devicePixelRatio,
+    2,
+    Math.max(1, Math.sqrt(2304000 / (innerWidth * innerHeight))),
+  ),
+  antialias: false,
   preference: 'webgl',
 })
-const [reef, atlas, icons, turns, plants] = await Promise.all(
-  ['lagoon', 'fish', 'icons', 'turns', 'reef'].map((name) =>
-    Assets.load<Texture>('/' + name + '.png'),
-  ),
-)
+const [reef, atlas, icons, turns, plants, moon, friends, kelp] =
+  await Promise.all(
+    [
+      'lagoon',
+      'fish',
+      'icons',
+      'turns',
+      'reef',
+      'moonfish',
+      'friends',
+      'kelp',
+    ].map((name) => Assets.load<Texture>('/' + name + '.png')),
+  )
 atlas.source.autoGenerateMipmaps = true
 icons.source.autoGenerateMipmaps = true
 turns.source.autoGenerateMipmaps = true
 plants.source.autoGenerateMipmaps = true
-const textures = fishTextures(atlas, turns)
+moon.source.autoGenerateMipmaps = friends.source.autoGenerateMipmaps = true
+const textures = fishTextures(atlas, turns, moon)
 const pearl = new Texture({
   source: icons.source,
   frame: new Rectangle(761, 764, 353, 352),
 })
 const water = app.stage.addChild(
-  new MeshPlane({ texture: reef, verticesX: 65, verticesY: 41 }),
+  new MeshPlane({ texture: reef, verticesX: 49, verticesY: 31 }),
 )
+kelp.source.autoGenerateMipmaps = true
+const backdrop = scenery(app.stage, kelp)
 const dust = app.stage.addChild(new Graphics())
 const garden = app.stage.addChild(createCorals(plants))
+const companions = [0, 1].map((i) => {
+  const size = friends.width / 2
+  const sprite = app.stage.addChild(
+    new Sprite(
+      new Texture({
+        source: friends.source,
+        frame: new Rectangle(i * size, 0, size, size),
+      }),
+    ),
+  )
+  sprite.anchor.set(0.5)
+  return sprite
+})
 const effects = new Graphics()
 const food: (Drop & { eater: Swimmer })[] = []
 const pearls: (Drop & { sprite: Sprite; value: number })[] = []
 const ripples: Drop[] = []
-const bubbles = Array.from({ length: 45 }, () => ({
-  x: Math.random(),
-  y: Math.random() * 900,
-  r: 2 + Math.random() ** 2 * 8,
-}))
-const motes = Array.from({ length: 125 }, () => ({
-  x: Math.random(),
-  y: Math.random() * 900,
-}))
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!
 const panel = $('section')
 const pause = $('#pause')
 const notice = $('aside')
 const balance = $('output span')
 const goal = $('#goal') as HTMLButtonElement
-const victory = document.querySelector('dialog')!
+const victory = document.querySelector<HTMLDialogElement>('#victory')!
 let timer: number
 function hint(message: string) {
   notice.textContent = message
@@ -72,21 +93,21 @@ let width = 1600,
   scale = 1,
   time = 0,
   stopped = false
-let audio: AudioContext | undefined
-function tone(hz: number) {
-  if (!audio) return
-  const osc = audio.createOscillator(),
-    gain = audio.createGain(),
-    now = audio.currentTime
-  osc.frequency.setValueAtTime(hz, now)
-  osc.frequency.exponentialRampToValueAtTime(hz * 1.55, now + 0.105)
-  gain.gain.setValueAtTime(0.045, now)
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28)
-  osc.connect(gain).connect(audio.destination)
-  osc.start()
-  osc.stop(now + 0.3)
-}
-
+const settings = document.querySelector<HTMLDialogElement>('#settings')!
+const aim = $('#aim')
+let aimX = 0.5,
+  aimY = 0.35
+document.addEventListener(
+  'pointerdown',
+  () => {
+    unlockAudio()
+    document.body.classList.remove('keyboard')
+    aim.hidden = true
+  },
+  { capture: true },
+)
+document.addEventListener('keydown', unlockAudio, { capture: true })
+document.addEventListener('visibilitychange', () => mix(stopped))
 const fishLayer = app.stage.addChild(new Container<FishView>())
 const school = fishLayer.children
 const mealBubbles: Drop[] = []
@@ -99,6 +120,7 @@ function dropPearl(x: number, y: number, value = 10) {
   const sprite = app.stage.addChild(new Sprite(pearl))
   sprite.anchor.set(0.5)
   if (value === 20) sprite.tint = 0xffce59
+  if (value >= 30) sprite.tint = 0x55fbff
   pearls.push({
     x: clamp(x, width * 0.13, width * 0.87),
     y,
@@ -120,12 +142,17 @@ let restored = 0,
   pending = false,
   richFood = false,
   net = false
-let wave: KelpWave | undefined
+let wave: Wave | undefined
+let grotto = false,
+  tide = 0,
+  moonPearls = 0,
+  companion = 0
 let plantedAt = -10
 let activeMenu = 'feed'
 try {
   const saved = JSON.parse(localStorage.getItem('lagoon-v1') || 'null')
   if (saved) {
+    if (saved.options) Object.assign(options, saved.options)
     if (saved.loose) loose = saved.loose
     ;({
       coins,
@@ -136,22 +163,34 @@ try {
       pending = false,
       richFood = false,
       net = false,
+      grotto = false,
+      tide = 0,
+      moonPearls = 0,
+      companion = 0,
     } = saved)
   }
 } catch {
   hint('Playing without saved progress')
 }
+const tideReady = () => tide < tides.length && moonPearls >= tides[tide]
 function refreshGoal() {
   balance.textContent = String(coins)
   const next = corals[restored]
-  goal.textContent = wave
-    ? 'Clear the kelp!'
-    : pending
-      ? 'Retry kelp wave'
-      : next
-        ? `Reef ${restored}/3 · ${next.cost} ◈`
-        : 'Reef restored ✓'
-  goal.classList.toggle('ready', !!next && (pending || coins >= next.cost))
+  if (wave) goal.textContent = grotto ? 'Tap blue only' : 'Clear the kelp!'
+  else if (grotto) {
+    if (tide === tides.length) goal.textContent = 'Grotto saved ✓'
+    else if (tideReady()) goal.textContent = 'Start tide ' + (tide + 1)
+    else
+      goal.textContent =
+        '☾ ' + moonPearls + '/' + tides[tide] + ' · Tide ' + (tide + 1)
+  } else if (pending) goal.textContent = 'Retry kelp wave'
+  else if (next)
+    goal.textContent = 'Reef ' + restored + '/3 · ' + next.cost + ' ◈'
+  else goal.textContent = 'Moonlit Grotto ›'
+  goal.classList.toggle(
+    'ready',
+    grotto ? tideReady() : !next || pending || coins >= next.cost,
+  )
   goal.disabled = stopped || !!wave
 }
 function save() {
@@ -168,11 +207,23 @@ function save() {
         pending,
         richFood,
         net,
+        grotto,
+        tide,
+        moonPearls,
+        companion,
+        options,
         loose: pearls.map((p) => ({ x: p.x / width, y: p.y, value: p.value })),
       }),
     )
   } catch {
     hint('Progress stays in this tab')
+  }
+}
+if (grotto) {
+  try {
+    water.texture = await Assets.load<Texture>('/grotto.png')
+  } catch {
+    grotto = false
   }
 }
 refreshGoal()
@@ -202,49 +253,154 @@ function collect(index: number) {
   const [p] = pearls.splice(index, 1)
   const reward = document.createElement('span')
   reward.className = 'reward'
-  reward.textContent = '+' + p.value
+  const value = p.value + (restored > 0 && companion === 0 ? 5 : 0)
+  reward.textContent = '+' + value + (p.value >= 30 && grotto ? ' ☾' : '')
   reward.style.left = p.x * app.stage.scale.x + 'px'
   reward.style.top = p.y * app.stage.scale.y + 'px'
   document.body.append(reward)
   reward.animate(
     [
       { transform: 'translate(-50%,-50%)' },
-      { transform: 'translate(-50%,-350%)', opacity: 0 },
+      {
+        transform: options.reduced
+          ? 'translate(-50%,-50%)'
+          : 'translate(-50%,-350%)',
+        opacity: 0,
+      },
     ],
     { duration: 850, easing: 'ease-out' },
   ).onfinish = () => reward.remove()
   p.sprite.destroy()
-  coins += p.value
+  coins += value
+  if (p.value >= 30 && tide < tides.length && !wave)
+    moonPearls = Math.min(tides[tide], moonPearls + (p.value === 40 ? 2 : 1))
   save()
-  if (activeMenu !== 'feed') menu(activeMenu)
+  if (activeMenu !== 'feed') {
+    const focus = Array.from(panel.querySelectorAll('button')).findIndex(
+      (b) => b === document.activeElement,
+    )
+    menu(activeMenu)
+    if (focus >= 0)
+      panel.querySelectorAll('button')[focus]?.focus({ preventScroll: true })
+  }
   tone(p.value === 20 ? 1120 : 880)
-  balance.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], 250)
+  if (!options.reduced)
+    balance.animate(
+      [{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }],
+      250,
+    )
 }
 
+async function travel() {
+  if (restored < 3 || wave || stopped) return
+  const destination = !grotto
+  try {
+    const texture = destination
+      ? await Assets.load<Texture>('/grotto.png')
+      : reef
+    if (stopped || wave || destination === grotto) return
+    water.texture = texture
+  } catch {
+    hint('Could not load the grotto · Try again')
+    return
+  }
+  grotto = destination
+  if (grotto && !school.some((v) => v.fish.kind === 4))
+    addFish(4, width * 0.5, 315, 0.85)
+  menu()
+  save()
+  hint(
+    grotto
+      ? 'Feed your lanternfish or mature fish nearby for moon pearls'
+      : 'Welcome back to Pearl Lagoon',
+  )
+}
+$('#travel').onclick = travel
+$('#wave').addEventListener('click', (e) => {
+  const target = e.target
+  if (target instanceof HTMLButtonElement)
+    tone(target.classList.contains('red') ? 120 : 510)
+})
 function startWave() {
   const next = corals[restored]
-  if (!next || wave || (!pending && coins < next.cost)) return
-  if (!pending) coins -= next.cost
-  pending = true
+  if (wave || stopped) return
+  if (grotto) {
+    if (!tideReady()) return
+  } else {
+    if (!next || (!pending && coins < next.cost)) return
+    if (!pending) coins -= next.cost
+    pending = true
+  }
   menu()
   $('nav').inert = true
-  hint('Tap every green kelp ball before it reaches the sand')
-  wave = new KelpWave(restored, () => {
+  hint(
+    grotto
+      ? 'Guide every blue jellyfish · Avoid red ones'
+      : 'Tap every green kelp ball before it reaches the sand',
+  )
+  aim.hidden = true
+  wave = new Wave(grotto ? tide : restored, grotto, companion === 1, (won) => {
     wave = undefined
     $('nav').inert = false
+    if (!won) {
+      refreshGoal()
+      hint(
+        grotto
+          ? 'Try again · Tap blue before it surfaces and avoid red'
+          : 'Kelp reached the sand · Tap Retry for a free attempt',
+      )
+      return
+    }
+    if (grotto) {
+      tide++
+      plantedAt = time
+      moonPearls = 0
+      if (tide === 1) addFish(5, width * 0.55, 220, 0.85)
+      if (tide === 2) coins += 200
+      hint(
+        [
+          'A Moonwing joined your school · Feed near a lanternfish for double moons',
+          'Second tide clear · +200 pearls',
+          'Every jellyfish is home!',
+        ][tide - 1],
+      )
+      if (tide === tides.length) {
+        $('dialog h1').textContent = 'Grotto saved!'
+        $('dialog p').textContent =
+          'All three tides are clear. Your mature Moonwings now make double moon pearls anywhere in the grotto.'
+        $('#travel').hidden = true
+        victory.showModal()
+      }
+      save()
+      tone(920)
+      return
+    }
     pending = false
     restored++
     plantedAt = time
     save()
     tone(720)
-    hint(next.name + ' planted!')
+    hint(
+      restored === 1
+        ? 'Companions unlocked · Choose a helper in Reef'
+        : next.name + ' planted!',
+    )
     if (restored === corals.length) victory.showModal()
   })
   save()
 }
-goal.onclick = () =>
-  pending ? startWave() : menu(activeMenu === 'reef' ? 'feed' : 'reef')
+goal.onclick = () => {
+  if (!grotto && restored === 3) return travel()
+  if (pending || (grotto && tideReady())) return startWave()
+  menu(activeMenu === 'reef' ? 'feed' : 'reef')
+}
 
+function schoolScale() {
+  return (
+    clamp(Math.sqrt(width / 1450), 0.52, 1.1) *
+    Math.min(1, Math.sqrt(10 / school.length))
+  )
+}
 function layout() {
   const next = (900 * app.screen.width) / app.screen.height
   const ratio = next / width
@@ -254,7 +410,7 @@ function layout() {
   }
   for (const p of [...food, ...pearls, ...ripples, ...mealBubbles]) p.x *= ratio
   width = next
-  scale = clamp(Math.sqrt(width / 1450), 0.52, 1.1)
+  scale = schoolScale()
   app.stage.scale.set(app.screen.height / 900)
   water.scale.set(Math.max(width / reef.width, 900 / reef.height) * 1.02)
   water.position.set((width - water.width) / 2, (900 - water.height) / 2)
@@ -263,6 +419,9 @@ layout()
 app.renderer.on('resize', layout)
 
 function animateWater() {
+  backdrop(time, width, grotto, options.reduced)
+  dust.clear()
+  if (options.reduced) return
   const { positions, uvs } = water.geometry
   for (let i = 0; i < positions.length; i += 2) {
     const u = uvs[i],
@@ -278,31 +437,31 @@ function animateWater() {
         Math.sin(time * 1.35 + u * 42 + v * 21)
   }
   water.geometry.getBuffer('aPosition').update()
-  dust.clear()
-  for (const [i, p] of motes.entries()) {
-    dust
-      .circle(
-        p.x * width + 13 * Math.cos(i + time * 0.4),
-        (p.y + 900 - ((time * (3 + (i % 5))) % 900)) % 900,
-        1 + (i % 3) * 0.45,
-      )
-      .fill({ color: 0xfffede, alpha: 0.18 + 0.14 * Math.sin(i + time) })
-  }
 }
 
 app.ticker.add((ticker) => {
-  if (stopped) return
+  if (stopped || document.hidden) return
   const dt = Math.min(ticker.deltaMS / 1000, 0.05)
+  scale += (schoolScale() - scale) * Math.min(1, dt * 2)
   time += dt
   animateWater()
-  if (wave && !wave.update(dt)) {
-    wave = undefined
-    $('nav').inert = false
-    refreshGoal()
-    hint('Kelp reached the sand · Tap Retry for a free attempt')
+  score(grotto, !!wave)
+  wave?.update(dt, options.reduced)
+  for (const [i, sprite] of companions.entries()) {
+    sprite.visible = restored > 0 && i === companion
+    if (!sprite.visible) continue
+    const phase = time * (i ? 0.23 : 0.14)
+    sprite.setSize((i ? 145 : 102) * scale)
+    sprite.scale.x *= Math.sign(Math.cos(phase)) || 1
+    sprite.position.set(
+      width * (0.5 + 0.31 * Math.sin(phase)),
+      i ? 445 + 75 * Math.sin(time * 0.7) : 702 + 3 * Math.sin(time * 8),
+    )
+    sprite.rotation = 0.06 * Math.sin(time * (i ? 2 : 7))
   }
   for (const [i, sprite] of garden.children.entries()) {
-    sprite.visible = i < restored
+    sprite.visible = i < (grotto ? tide : restored)
+    sprite.tint = grotto ? 0x91deff : 0xffffff
     if (!sprite.visible) continue
     const coral = corals[i]
     sprite.position.set(width * coral.x, coral.y)
@@ -311,7 +470,7 @@ app.ticker.add((ticker) => {
       scale *
       (i === restored - 1 ? Math.min(1, (time - plantedAt) * 1.5) : 1)
     sprite.setSize(size)
-    sprite.skew.x = 0.025 * Math.sin(time + i)
+    sprite.skew.x = options.reduced ? 0 : 0.025 * Math.sin(time + i)
   }
   effects.clear()
   for (const p of food) {
@@ -328,6 +487,15 @@ app.ticker.add((ticker) => {
   }
   while (food[0]?.age > 16) food.shift()
   const neighbors = school.map((view) => view.fish)
+  const lanterns = neighbors.filter((f) => f.kind === 4)
+  const range = (fish: Swimmer) => Math.min(280, width * 0.36) * fish.size
+  if (grotto && !wave)
+    for (const lantern of lanterns) {
+      dust
+        .circle(lantern.x, lantern.y, range(lantern))
+        .fill({ color: 0x6bffff, alpha: 0.07 })
+        .stroke({ color: 0x84ffff, alpha: 0.38, width: 2 })
+    }
   for (const view of school) {
     const fish = view.fish
     const meal = food.find((p) => p.eater === fish)
@@ -339,12 +507,22 @@ app.ticker.add((ticker) => {
         1.15,
         (Math.round(fish.size * 100) + (richFood ? 10 : 5)) / 100,
       )
-      if (!mature && fish.size >= 1.1 && !wave)
+      if (!mature && fish.size >= 1.1 && !wave && !grotto)
         hint(species[fish.kind].name + ' matured · Golden pearls are worth 20')
-      dropPearl(fish.x, fish.y + 25, fish.size >= 1.1 ? 20 : 10)
+      const lit =
+        grotto &&
+        lanterns.some((l) => Math.hypot(l.x - fish.x, l.y - fish.y) <= range(l))
+      const double =
+        fish.kind === 5 && fish.size >= 1.1 && grotto && (lit || tide === 3)
+      const lunar = lit && (fish.size >= 1.1 || fish.kind === 4)
+      dropPearl(
+        fish.x,
+        fish.y + 25,
+        double ? 40 : lunar ? 30 : fish.size >= 1.1 ? 20 : 10,
+      )
       save()
       tone(425)
-      mealBubbles.push({ x: eaten.x, y: eaten.y, age: 0 })
+      if (!options.reduced) mealBubbles.push({ x: eaten.x, y: eaten.y, age: 0 })
     }
     view.animate(scale)
   }
@@ -352,10 +530,15 @@ app.ticker.add((ticker) => {
   for (const [i, p] of pearls.entries()) {
     p.age += dt
     p.y = Math.min(640 + 20 * Math.sin(p.x), p.y + dt * 98)
-    p.sprite.position.set(p.x, p.y + 4 * Math.sin(time * 2 + i))
-    const radius = (width < 650 ? 23 : 19) * (p.value === 20 ? 1.18 : 1)
+    p.sprite.position.set(
+      p.x,
+      p.y + (options.reduced ? 0 : 4 * Math.sin(time * 2 + i)),
+    )
+    const radius =
+      (width < 650 ? 23 : 19) *
+      (p.value >= 30 ? 1.35 : p.value === 20 ? 1.18 : 1)
     p.sprite.setSize(radius * 2)
-    const glint = 7 + Math.sin(time * 3 + i) * 6
+    const glint = options.reduced ? 8 : 7 + Math.sin(time * 3 + i) * 6
     effects
       .star(p.x - radius * 0.57, p.sprite.y - radius, 4, glint, glint * 0.2)
       .fill(0xfffbc3)
@@ -383,16 +566,6 @@ app.ticker.add((ticker) => {
       .stroke({ width: 2, color: 0xffffff, alpha: Math.max(0, 0.7 - p.age) })
   }
   while (ripples[0]?.age > 0.7) ripples.shift()
-  for (const [i, b] of bubbles.entries()) {
-    b.y -= dt * (23 + b.r * 4)
-    if (b.y < 0) b.y = 850
-    const x = b.x * width + 12 * Math.sin(time * 1.4 + i)
-    effects
-      .circle(x, b.y, b.r)
-      .stroke({ width: 1.25, color: 0xb9faff, alpha: 0.55 })
-      .circle(x - b.r * 0.35, b.y - b.r * 0.55, b.r * 0.21)
-      .fill({ color: 0xffffff, alpha: 0.9 })
-  }
 })
 
 function menu(id = 'feed') {
@@ -403,19 +576,30 @@ function menu(id = 'feed') {
     .querySelectorAll('nav button')
     .forEach((b) => b.setAttribute('aria-pressed', String(b.id === id)))
   if (id === 'fish') {
+    const capacity =
+      limit + Number(school.some((v) => v.fish.kind === 4)) + Number(tide > 0)
     panel.append(
-      school.length >= limit
+      school.length >= capacity
         ? 'Lagoon full'
         : 'Add a fish · ' + coins + ' pearls',
       document.createElement('br'),
     )
     species.forEach((s, i) => {
+      if (i >= 4 && !school.some((v) => v.fish.kind === i)) return
+      if (i === 4) panel.append(document.createElement('br'))
       const button = document.createElement('button')
       button.innerHTML =
         '<i></i>' + s.name + '<small>' + s.cost + ' pearls</small>'
       button.querySelector('i')!.style.backgroundPosition =
         (i % 2) * 100 + '% ' + Math.floor(i / 2) * 100 + '%'
-      button.disabled = coins < s.cost || school.length >= limit
+      if (i >= 4) {
+        const icon = button.querySelector('i')!
+        icon.style.backgroundImage = 'url(/moonfish.png)'
+        icon.style.backgroundPositionY = '0%'
+        icon.style.width = '3em'
+        icon.style.height = '3em'
+      }
+      button.disabled = coins < s.cost || school.length >= capacity
       button.onclick = () => {
         coins -= s.cost
         addFish(i, width * 0.5, 400, 0.8)
@@ -436,7 +620,39 @@ function menu(id = 'feed') {
       plant.disabled = !pending && coins < next.cost
       plant.onclick = startWave
       panel.append(plant)
-    } else panel.append('Reef restored ✓')
+    } else {
+      const visit = document.createElement('button')
+      visit.className = 'plant'
+      visit.textContent = grotto
+        ? '‹ Return to Pearl Lagoon'
+        : 'Visit Moonlit Grotto ›'
+      visit.onclick = travel
+      panel.append(visit)
+      if (grotto) {
+        const details = document.createElement('small')
+        details.textContent =
+          tide === 3
+            ? 'All tides cleared · Mature Moonwings earn 40'
+            : 'Feed lanternfish or mature fish in their glow. Collect blue pearls to start a tide.'
+        panel.append(details)
+      }
+    }
+    if (restored) {
+      const choices = document.createElement('div')
+      for (const [i, name] of ['Hermit crab', 'Sea turtle'].entries()) {
+        const button = document.createElement('button')
+        button.className = 'upgrade companion'
+        button.setAttribute('aria-pressed', String(companion === i))
+        button.innerHTML = `<i style="background-position:${i * 100}% 0"></i>${name}<small>${i ? '1.5s more per target' : '+5 per pearl'}</small>`
+        button.onclick = () => {
+          companion = i
+          save()
+          menu('reef')
+        }
+        choices.append(button)
+      }
+      panel.append(choices)
+    }
     const upgrades = document.createElement('div')
     for (const [i, name] of ['Rich food', 'Pearl net'].entries()) {
       const owned = i === 0 ? richFood : net
@@ -475,19 +691,39 @@ function menu(id = 'feed') {
 let resetMeter: (() => void) | undefined
 function togglePause() {
   stopped = !stopped
+  mix(stopped)
   refreshGoal()
   $('#wave').inert = stopped
   resetMeter?.()
   menu()
   pause.classList.toggle('play', stopped)
-  pause.setAttribute('aria-label', stopped ? 'Resume' : 'Pause')
+  pause.setAttribute('aria-label', stopped ? 'Resume' : 'Pause and settings')
   $('nav').inert = stopped || !!wave
   clearTimeout(timer)
-  notice.textContent = 'Paused · Tap ▶ to resume'
-  notice.hidden = !stopped
-  if (stopped) app.stop()
-  else app.start()
+  notice.hidden = true
+  if (stopped) {
+    app.stop()
+    settings.showModal()
+  } else {
+    settings.close()
+    app.start()
+  }
 }
+for (const key of ['music', 'effects', 'reduced'] as const) {
+  const input = document.querySelector<HTMLInputElement>('#' + key)!
+  input.checked = options[key]
+  input.onchange = () => {
+    options[key] = input.checked
+    document.body.classList.toggle('reduced', options.reduced)
+    save()
+  }
+}
+document.body.classList.toggle('reduced', options.reduced)
+settings.oncancel = (e) => {
+  e.preventDefault()
+  togglePause()
+}
+$('#resume').onclick = togglePause
 pause.onclick = togglePause
 if (import.meta.env.DEV) {
   const meter = document.createElement('div')
@@ -511,6 +747,7 @@ if (import.meta.env.DEV) {
   document.addEventListener('keydown', (event) => {
     if (
       event.key.toLowerCase() === 'f' &&
+      !wave &&
       !event.repeat &&
       !event.ctrlKey &&
       !event.metaKey &&
@@ -534,7 +771,52 @@ if (import.meta.env.DEV) {
   })
 }
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !victory.open) panel.hidden ? togglePause() : menu()
+  if (victory.open || settings.open || e.altKey || e.ctrlKey || e.metaKey)
+    return
+  document.body.classList.add('keyboard')
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    panel.hidden ? togglePause() : menu()
+    return
+  }
+  if (wave) {
+    if (!e.repeat && /^[a-z]$/i.test(e.key))
+      document
+        .querySelector<HTMLButtonElement>(
+          '#wave button:not([hidden])[data-key="' + e.key.toUpperCase() + '"]',
+        )
+        ?.click()
+    return
+  }
+  if (!panel.hidden) return
+  if (e.key.toLowerCase() === 'c' && !e.repeat && pearls.length) collect(0)
+  if (e.key.startsWith('Arrow')) {
+    e.preventDefault()
+    canvas.focus()
+    aimX = clamp(
+      aimX +
+        (Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')) * 0.04,
+      0.04,
+      0.96,
+    )
+    aimY = clamp(
+      aimY +
+        (Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')) * 0.04,
+      0.08,
+      0.68,
+    )
+    aim.hidden = false
+    aim.style.left = aimX * 100 + '%'
+    aim.style.top = aimY * 100 + '%'
+  }
+  if (
+    e.key === 'Enter' &&
+    !e.repeat &&
+    (e.target === canvas || e.target === document.body)
+  ) {
+    e.preventDefault()
+    interact(aimX * width, aimY * 900)
+  }
 })
 document.querySelectorAll<HTMLButtonElement>('nav button').forEach(
   (b) =>
@@ -550,21 +832,32 @@ canvas.onpointerdown = (e) => {
     return
   }
   notice.hidden = true
-  audio ??= new AudioContext()
-  const x = e.clientX / app.stage.scale.x,
-    y = e.clientY / app.stage.scale.y
+  interact(e.clientX / app.stage.scale.x, e.clientY / app.stage.scale.y)
+}
+function interact(x: number, y: number) {
   const index = pearls.findIndex(
     (p) => Math.hypot(p.x - x, p.y - y) < Math.max(36, 24 / app.stage.scale.x),
   )
   if (index >= 0) {
     collect(index)
-  } else if (food.length < 8) {
+  } else {
+    if (pearls.length + food.length >= 24) {
+      hint('Collect some pearls to make room for more')
+      return
+    }
+    if (food.length >= 8) {
+      hint('Let the fish finish their food')
+      return
+    }
     const distance = (f: Swimmer) => Math.hypot(f.x - x, f.y - y)
     const eater = school
       .map((s) => s.fish)
-      .filter((f) => !food.some((p) => p.eater === f))
+      .filter((f) => !f.digestion && !food.some((p) => p.eater === f))
       .sort((a, b) => distance(a) - distance(b))[0]
-    if (!eater) return
+    if (!eater) {
+      hint('Everyone is full · Try again in a moment')
+      return
+    }
     food.push({
       x: clamp(x, 50 * scale, width - 50 * scale),
       y: clamp(y, 60, 615),
@@ -573,12 +866,14 @@ canvas.onpointerdown = (e) => {
     })
     tone(220)
   }
-  ripples.push({ x, y, age: 0 })
+  if (!options.reduced) ripples.push({ x, y, age: 0 })
 }
 hint(
-  pending
-    ? 'Tap Retry to clear the kelp'
-    : restored === 3
-      ? 'Welcome back to your restored reef'
-      : 'Feed fish · Collect pearls · Plant three corals in Reef',
+  grotto
+    ? 'Feed fish in the lantern glow for moon pearls'
+    : pending
+      ? 'Tap Retry to clear the kelp'
+      : restored === 3
+        ? 'Moonlit Grotto is open · Tap the top button to visit'
+        : 'Feed fish · Collect pearls · Plant three corals in Reef',
 )

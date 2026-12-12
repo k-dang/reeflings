@@ -2,15 +2,31 @@
 
 Run `bun install` and `bun run dev` to play locally. Run `bun run build` to type-check and create a static site in `dist`.
 
-In development, press **F** to hide or show the performance meter. It reports frames per second and the average time between frames over the last sample of about one second. For 60 FPS, aim for 16.7 ms per frame.
+In development, press **F** outside a challenge to hide or show the performance meter. It reports frames per second and the average time between frames over the last sample of about one second. For 60 FPS, aim for 16.7 ms per frame.
 
-Tap open water to feed a nearby fish. Fish grow with each meal and release pearls worth 10. Mature fish release golden pearls worth 20. Tap pearls to collect them. The Fish menu adds swimmers up to a total of 16.
+## Controls
+
+Use the arrow keys to aim and Enter to feed. Press C to collect the oldest loose pearl. Tab moves between menus and actions. During a challenge, use the letter badges on kelp and smiling jellyfish. Avoid jellyfish marked ×.
+
+Press Escape to close a menu or open the pause screen. Music starts after your first interaction. Pause to change music, sound effects and reduced motion. Reduced motion defaults to the device preference and still allows fish and challenge targets to swim.
+
+Tap open water to feed a nearby fish. Fish grow with each meal and take three seconds to digest it. Each meal produces a pearl worth 10, or 20 for a mature fish. Tap pearls to collect them. The aquarium holds 24 loose pearls, including those from pending meals. The Fish menu lets you build a school of 16, plus two reserved spots for the grotto unlocks.
 
 Open Reef to plant three corals for 100, 200 and 300 pearls. Each planting starts a kelp wave. Tap all the green tangles before any reach the sand. Retry a missed wave for free. After the last planting, keep playing in the restored lagoon.
 
 Reef also offers rich food for 40 pearls to double growth, a net for 80 to collect pearls after three seconds, and three lighting settings. Escape closes a menu or toggles pause.
 
-The browser saves the balance, fish and their growth, loose pearls, upgrades, lighting and coral progress locally. Reloading during a wave gives you a free retry.
+The first planting unlocks companions. Select one in Reef. The hermit crab adds 5 to each pearl's value. The turtle gives you 1.5 extra seconds per target during challenges.
+
+## Moonlit Grotto
+
+After restoring all three corals, tap the top button to visit the grotto. The school travels with you. Use Reef to return to the lagoon.
+
+Feed the new lanternfish to expand its glow. In the grotto, it and any mature fish feeding inside the glow produce blue moon pearls worth 30. Collect 6, 10 and 14 moon pearls for the three tides. Tap the top button to start each tide. Guide every blue jellyfish before it surfaces and leave the red ones alone.
+
+The first tide unlocks the Moonwing. Mature Moonwings feeding in the glow produce pearls worth 40 that count twice. The second tide awards 200 pearls. After the third, mature Moonwings produce double moon pearls anywhere in the grotto.
+
+The browser saves both habitats' progress, your school, companion, balance, loose pearls, upgrades and lighting locally. Reloading during a wave gives you a free retry.
 
 ## Art direction
 
