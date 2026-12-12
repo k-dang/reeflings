@@ -2,9 +2,19 @@
 
 Reeflings is a free browser game for all ages. Raise a school of fish, restore the corals of Pearl Lagoon, and guide jellyfish through Moonlit Grotto.
 
+[Play Reeflings](https://reeflings.dangkevin12.workers.dev/)
+
 Run `bun install` and `bun run dev` to play locally. Run `bun run build` to type-check and create a static site in `dist`.
 
 The browser loads WebP assets from `public`. Keep the full-resolution PNG originals in `art` outside the deployed build.
+
+## Deployment
+
+Cloudflare Workers serves the contents of `dist` as static assets. Workers Builds runs `bun run build` and then `bun run cf deploy dist` on pushes to `main`. The Worker name comes from the package name.
+
+For a local check, run `bun run build` and `bun run cf deploy dist --dry-run`. To publish manually from an authorized Cloudflare account, run `bun run deploy`.
+
+## Playing
 
 Choose **Play** for a new lagoon or **Continue** to resume. Under **Settings → Manage save**, export a JSON backup before changing browsers or moving to a new domain. Importing a backup or starting a new game asks for confirmation before replacing local progress.
 
