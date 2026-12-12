@@ -686,6 +686,7 @@ dialog button {
   background: none;
 }
 .alien {
+  -webkit-tap-highlight-color: transparent;
   translate: -50% -50%;
   aspect-ratio: 1;
   background: none;
