@@ -20,7 +20,9 @@ For a local check, run `bun run build` and `bun run cf deploy dist --dry-run`. T
 
 ## Playing
 
-Choose **Play** for a new lagoon or **Continue** to resume. Under **Settings → Manage save**, export a JSON backup before changing browsers or moving to a new domain. Importing a backup or starting a new game asks for confirmation before replacing local progress.
+Choose **Play** for a new lagoon or **Continue** to resume. You start with two young Darters and no pearls. Feed each one and collect both pearls to afford a third Darter.
+
+Under **Settings → Manage save**, export a JSON backup before changing browsers or moving to a new domain. Importing a backup or starting a new game asks for confirmation before replacing local progress.
 
 In development, press **F** outside a challenge to hide or show the performance meter. It reports frames per second and the average time between frames over the last sample of about one second. For 60 FPS, aim for 16.7 ms per frame.
 

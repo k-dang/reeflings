@@ -99,7 +99,7 @@ export const species = [
     turnTime: 0.7,
   },
 ]
-export const initial = [3, 1, 2, 3, 1, 0, 0]
+export const initial = [3, 3]
 export const limit = 16
 export const raidStages = [
   { hits: 4, seconds: 6 },

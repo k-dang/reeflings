@@ -146,10 +146,7 @@ let light = ''
 let kinds = initial
 let sizes: number[] = []
 let mealTimes: number[] = []
-let loose: { x: number; y: number; value: number }[] = [
-  { x: 620 / 1600, y: 635, value: 10 },
-  { x: 878 / 1600, y: 650, value: 10 },
-]
+let loose: { x: number; y: number; value: number }[] = []
 let restored = 0,
   pending = false,
   richFood = false,
@@ -170,11 +167,11 @@ try {
   if (saved) {
     learned = new Set(saved.learned)
     if (saved.options) Object.assign(options, saved.options)
-    if (saved.loose) loose = saved.loose
     ;({
       coins,
       light,
       kinds,
+      loose = [],
       sizes = [],
       mealTimes = [],
       restored = 0,
@@ -299,22 +296,16 @@ if (grotto) {
 }
 $('#lighting').className = light
 const starts = [
-  [0.25, 178, 0.9, 1],
-  [0.81, 212, 0.95, -1],
-  [0.19, 344, 0.9, 1],
-  [0.76, 401, 0.95, -1],
-  [0.31, 502, 0.9, 1],
-  [0.64, 279, 0.38, -1],
-  [0.51, 242, 1, 1],
+  [0.3, 265, 1],
+  [0.7, 410, -1],
 ]
 kinds.forEach((kind, i) => {
-  const [x, y, size, dir] = starts[i] ?? [
+  const [x, y, dir] = starts[i] ?? [
     Math.random() * 0.65 + 0.17,
     150 + Math.random() * 380,
-    0.8,
     1,
   ]
-  const fish = addFish(kind, width * x, y, sizes[i] ?? size, dir)
+  const fish = addFish(kind, width * x, y, sizes[i] ?? 0.8, dir)
   fish.mealTime = mealTimes[i] ?? mealInterval - (30 * i) / kinds.length
 })
 for (const p of loose) dropPearl(p.x * width, p.y, p.value)
