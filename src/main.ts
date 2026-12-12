@@ -737,8 +737,8 @@ app.ticker.add((ticker) => {
     sprite.visible = restored > 0 && i === companion
     if (!sprite.visible) continue
     const phase = time * (i ? 0.23 : 0.14)
-    sprite.setSize((i ? 145 : 102) * scale)
-    sprite.scale.x *= Math.sign(Math.cos(phase)) || 1
+    const size = ((i ? 145 : 102) * scale) / sprite.texture.width
+    sprite.scale.set(Math.cos(phase) < 0 ? -size : size, size)
     sprite.position.set(
       width * (0.5 + 0.31 * Math.sin(phase)),
       i ? 445 + 75 * Math.sin(time * 0.7) : 702 + 3 * Math.sin(time * 8),
