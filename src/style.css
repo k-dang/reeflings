@@ -610,6 +610,7 @@ dialog button {
 }
 #guide i {
   flex: none;
+  margin: 0;
   width: 4.5em;
   height: 4.5em;
 }
