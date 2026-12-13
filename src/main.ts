@@ -1113,9 +1113,10 @@ canvas.onpointerdown = (e) => {
   if (!options.reduced) ripples.push({ x, y, age: 0 })
 }
 manageSave()
+app.ticker.addOnce(() => canvas.classList.add('ready'))
 play.disabled = false
 play.textContent = returning ? 'Continue' : 'Play'
-$('#actions').hidden = false
+$('#actions').inert = false
 $('#help').onclick = () =>
   document.querySelector<HTMLDialogElement>('#guide')!.showModal()
 $('#manage').onclick = togglePause

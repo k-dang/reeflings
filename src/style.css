@@ -29,8 +29,24 @@ canvas,
   height: 100%;
   touch-action: none;
 }
+.opening::before {
+  content: '';
+  position: fixed;
+  inset: -1%;
+  background: center / cover url(/lagoon.webp);
+}
 canvas {
   cursor: crosshair;
+  opacity: 0;
+}
+canvas.ready {
+  opacity: 1;
+  transition: opacity 350ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  canvas.ready {
+    transition: none;
+  }
 }
 #lighting {
   pointer-events: none;
@@ -577,6 +593,7 @@ dialog button {
 #home img {
   display: block;
   width: 100%;
+  height: auto;
 }
 #home button {
   position: relative;

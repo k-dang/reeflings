@@ -11,15 +11,16 @@
       name="description"
       content="Raise colorful fish, collect pearls, and restore a coral reef in Reeflings, a free aquarium game for all ages. Play right in your browser."
     />
+    <link rel="preload" as="image" href="/lagoon.webp" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body class="opening">
     <main id="home">
       <h1>
-        <img src="/reeflings.webp" alt="Reeflings" fetchpriority="high" />
+        <img src="/reeflings.webp" width="2172" height="724" alt="Reeflings" fetchpriority="high" />
       </h1>
       <button id="play" disabled>Loading…</button>
-      <div id="actions" hidden>
+      <div id="actions" inert>
         <button id="help">How to play</button>
         <button id="manage">Settings</button>
       </div>
