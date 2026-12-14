@@ -41,7 +41,7 @@ Tap open water to feed a nearby fish. Fish grow with each meal, mature after ten
 | Veiltail | 50   | Drops gold pearls from its first meal                     |
 | Puffer   | 60   | Drops two pearls per meal but swims slowly                |
 
-Only two pellets can sink at once. Each pellet adds a fifth to the scent bar under Feed. It drains by a fifth every three seconds. Filling the bar triggers an alien raid.
+Only two pellets can sink at once. Each pellet adds a fifth to the scent bar that appears at the bottom of the tank. It turns red near the limit and drains by a fifth every three seconds. Filling the bar triggers an alien raid.
 
 ### Alien raids
 
@@ -57,7 +57,7 @@ Tap the alien or press **A** repeatedly to empty its pink health bar. Each time 
 
 The turtle adds 1.5 seconds per bite. Continuing a saved raid preserves fish losses and remaining hits and starts a fresh bite timer.
 
-Open Reef to plant three corals for 300, 1,200 and 4,000 pearls. Each planting starts a kelp wave. Tap all the green tangles before any reach the sand. Retry a missed wave for free. After the last planting, keep playing in the restored lagoon.
+Tap the coral at the top to open Reef and plant three corals for 300, 1,200 and 4,000 pearls. Each planting starts a kelp wave. Tap all the green tangles before any reach the sand. Retry a missed wave for free. After the last planting, keep playing in the restored lagoon.
 
 Reef also offers rich food for 150 pearls to double growth and a net for 400 to collect pearls after three seconds. Settings offers three reef lighting options. Escape closes a menu or toggles pause.
 
