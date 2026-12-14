@@ -208,6 +208,13 @@ function fishIcon(kind: number) {
     (100 * frame.y) / (source.height - frame.height) + '%'
   return icon
 }
+for (const dialog of document.querySelectorAll('#settings, #guide')) {
+  const shoal = document.createElement('div')
+  shoal.className = 'shoal'
+  shoal.ariaHidden = 'true'
+  shoal.append(fishIcon(0), fishIcon(1))
+  dialog.prepend(shoal)
+}
 const offers = species.map(({ name, cost, trait }, kind) => {
   const button = document.createElement('button')
   button.setAttribute('aria-label', 'Buy ' + name + ' for ' + cost + ' pearls · ' + trait)
