@@ -1,9 +1,9 @@
 import { Container, Rectangle, Sprite, Texture } from 'pixi.js'
 
 export const corals = [
-  { name: 'Ruby staghorn', cost: 100, x: 0.26, y: 682 },
-  { name: 'Lavender fan', cost: 200, x: 0.74, y: 685 },
-  { name: 'Sun trumpets', cost: 300, x: 0.52, y: 623 },
+  { name: 'Ruby staghorn', cost: 300, x: 0.26, y: 682 },
+  { name: 'Lavender fan', cost: 1200, x: 0.74, y: 685 },
+  { name: 'Sun trumpets', cost: 4000, x: 0.52, y: 623 },
 ]
 
 export function createCorals(atlas: Texture) {
@@ -24,7 +24,7 @@ export function createCorals(atlas: Texture) {
   return layer
 }
 
-export const tides = [6, 10, 14]
+export const tides = [15, 30, 50]
 
 export class Wave {
   private targets: {

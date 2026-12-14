@@ -32,7 +32,7 @@ Tab moves between menus and actions. During a challenge, use the letter badges o
 
 Press Escape to close a menu or open the pause screen. Music starts after your first interaction. Pause to change music, sound effects and reduced motion. Reduced motion defaults to the device preference and still allows fish and challenge targets to swim.
 
-Tap open water to feed a nearby fish. Fish grow with each meal and usually take three seconds to digest it. Most meals produce a pearl worth 10, or 20 for a mature fish. Tap pearls to collect them. The aquarium holds 24 loose pearls, including those from pending meals. Tap a fish portrait at the top to buy it for the displayed price. Affordable fish light up. Your school holds 16 fish, plus two reserved spots for the grotto unlocks. Check Fish traits in Settings or hover over a portrait to see each species’ bonus.
+Tap open water to feed a nearby fish. Fish grow with each meal, mature after ten meals and usually take three seconds to digest it. Most meals produce a pearl worth 10, or 20 for a mature fish. Tap pearls to collect them. The aquarium holds 24 loose pearls, including those from pending meals. Tap a fish portrait at the top to buy it for the displayed price. Affordable fish light up. Your school holds 16 fish, plus two reserved spots for the grotto unlocks. Check Fish traits in Settings or hover over a portrait to see each species’ bonus.
 
 | Fish     | Cost | Trait                                                     |
 | -------- | ---- | --------------------------------------------------------- |
@@ -57,9 +57,9 @@ Tap the alien or press **A** repeatedly to empty its pink health bar. Each time 
 
 The turtle adds 1.5 seconds per bite. Continuing a saved raid preserves fish losses and remaining hits and starts a fresh bite timer.
 
-Open Reef to plant three corals for 100, 200 and 300 pearls. Each planting starts a kelp wave. Tap all the green tangles before any reach the sand. Retry a missed wave for free. After the last planting, keep playing in the restored lagoon.
+Open Reef to plant three corals for 300, 1,200 and 4,000 pearls. Each planting starts a kelp wave. Tap all the green tangles before any reach the sand. Retry a missed wave for free. After the last planting, keep playing in the restored lagoon.
 
-Reef also offers rich food for 40 pearls to double growth, a net for 80 to collect pearls after three seconds, and three lighting settings. Escape closes a menu or toggles pause.
+Reef also offers rich food for 150 pearls to double growth, a net for 400 to collect pearls after three seconds, and three lighting settings. Escape closes a menu or toggles pause.
 
 The first planting unlocks companions. Select one in Reef. The hermit crab adds 5 to each pearl's value. The turtle gives you 1.5 extra seconds per target during challenges.
 
@@ -73,9 +73,9 @@ When the bar empties, the fish starves and leaves the school. The last fish in t
 
 After restoring all three corals, tap the top button to visit the grotto. The school travels with you. Use Reef to return to the lagoon.
 
-Feed the new lanternfish to expand its glow. In the grotto, it and any mature fish feeding inside the glow produce blue moon pearls worth 30. Collect 6, 10 and 14 moon pearls for the three tides. Tap the top button to start each tide. Guide every blue jellyfish before it surfaces and leave the red ones alone.
+Feed the new lanternfish to expand its glow. In the grotto, it and any mature fish feeding inside the glow produce blue moon pearls worth 30. Collect 15, 30 and 50 moon pearls for the three tides. Tap the top button to start each tide. Guide every blue jellyfish before it surfaces and leave the red ones alone.
 
-The first tide unlocks the Moonwing. Mature Moonwings feeding in the glow produce pearls worth 40 that count twice. The second tide awards 200 pearls. After the third, mature Moonwings produce double moon pearls anywhere in the grotto.
+The first tide unlocks the Moonwing. Mature Moonwings feeding in the glow produce pearls worth 40 that count twice. The second tide awards 1,000 pearls. After the third, mature Moonwings produce double moon pearls anywhere in the grotto.
 
 The browser saves both habitats' progress, your school, companion, balance, loose pearls, upgrades and lighting locally. Reloading during a wave gives you a free retry.
 

@@ -509,11 +509,11 @@ function startWave() {
       plantedAt = time
       moonPearls = 0
       if (tide === 1) addFish(5, width * 0.55, 220, 0.85)
-      if (tide === 2) coins += 200
+      if (tide === 2) coins += 1000
       hint(
         [
           'A Moonwing joined your school · Feed near a lanternfish for double moons',
-          'Second tide clear · +200 pearls',
+          'Second tide clear · +1000 pearls',
           'Every jellyfish is home!',
         ][tide - 1],
       )
@@ -613,7 +613,7 @@ function updateHunger(dt: number) {
     if (fish.mealTime > 0) continue
 
     if (protectedFish(view)) {
-      fish.size = Math.max(0.3, (Math.round(fish.size * 100) - 25) / 100)
+      fish.size = Math.max(0.3, (Math.round(fish.size * 100) - 15) / 100)
       fish.mealTime = mealInterval
       hint(species[fish.kind].name + ' survived starvation but lost growth')
     } else {
@@ -787,7 +787,7 @@ app.ticker.add((ticker) => {
       const wasGrown = fish.size >= 1.1
       fish.size = Math.min(
         1.15,
-        (Math.round(fish.size * 100) + (richFood ? 10 : 5) * type.growth) /
+        (Math.round(fish.size * 100) + (richFood ? 6 : 3) * type.growth) /
           100,
       )
       if (!wasGrown && fish.size >= 1.1 && !type.golden && !wave && !grotto)
@@ -911,7 +911,7 @@ function menu(id = 'feed') {
     const upgrades = document.createElement('div')
     for (const [i, name] of ['Rich food', 'Pearl net'].entries()) {
       const owned = i === 0 ? richFood : net
-      const cost = i === 0 ? 40 : 80
+      const cost = i === 0 ? 150 : 400
       const button = document.createElement('button')
       button.className = 'upgrade'
       button.innerHTML = `${name}<small>${i === 0 ? 'Double growth' : 'Collect after 3s'}<br>${owned ? 'Equipped' : cost + ' pearls'}</small>`
