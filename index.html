@@ -42,7 +42,12 @@
     <header>
       <output><i></i><span>0</span></output>
       <div id="shop" role="group" aria-label="Buy fish"></div>
-      <button id="goal"></button>
+      <div id="objective">
+        <button id="reef" aria-expanded="false" aria-controls="reef-panel" title="Reef">
+          <i></i><span></span>
+        </button>
+        <button id="goal" hidden></button>
+      </div>
       <button
         id="pause"
         aria-label="Pause and settings"
@@ -51,11 +56,10 @@
         <b></b>
       </button>
     </header>
-    <nav aria-label="Aquarium">
-      <button id="feed" aria-pressed="true"><i></i>Feed<meter id="scent" aria-label="Food scent" min="0" max="5" value="0"></meter></button>
-      <button id="reef" aria-pressed="false"><i></i>Reef</button>
-    </nav>
-    <section hidden></section>
+    <section id="reef-panel" aria-label="Reef" hidden>
+      <div></div>
+    </section>
+    <meter id="scent" aria-label="Food scent" min="0" max="5" value="0"></meter>
     <aside role="status">Opening the lagoon…</aside>
     <dialog id="victory" aria-labelledby="result">
       <i></i>

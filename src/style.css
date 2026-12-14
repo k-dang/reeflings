@@ -61,7 +61,6 @@ canvas.ready {
 }
 button,
 output,
-nav,
 section,
 aside {
   color: inherit;
@@ -100,7 +99,7 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 0.5em;
-  font-size: min(var(--unit), 1.85vw);
+  font-size: min(var(--unit), 1.7vw);
   pointer-events: none;
 }
 header button,
@@ -206,50 +205,12 @@ b {
   height: 0;
   margin-left: 0.72em;
 }
-nav,
-section,
-aside {
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-}
-nav {
-  bottom: var(--bottom);
-  padding: 0.28em 1.5em;
-  display: flex;
-  align-items: center;
-  border-radius: 4em;
-}
-nav:before,
-nav:after {
-  content: '✦';
-  color: var(--gold);
-  position: absolute;
-  left: 0.46em;
-}
-nav:after {
-  left: auto;
-  right: 0.46em;
-}
-nav button,
 section button {
   position: relative;
   background: none;
   border: 0;
   box-shadow: none;
-  width: min(6.3em, 25vw);
-  height: 5.2em;
-  border-radius: 2.6em;
-  padding-bottom: 0.35em;
   text-shadow: 0 2px #012;
-}
-nav button[aria-pressed='true'] {
-  color: #482509;
-  background: radial-gradient(#fffed9 30%, #ffe795 65%, #d98818);
-  box-shadow:
-    inset 0 0 0 2px #fff7b9,
-    0 0 11px #ffc340;
-  text-shadow: none;
 }
 i {
   display: block;
@@ -277,7 +238,6 @@ output i {
 }
 #reef.glow {
   box-shadow: inset 0 0 0 2px #fff7b9, 0 0 18px #ffcd46;
-  background: #ffcd4633;
 }
 body:not(.reduced) #reef.glow i {
   animation: glow 1.6s ease-in-out infinite alternate;
@@ -285,16 +245,32 @@ body:not(.reduced) #reef.glow i {
 @keyframes glow {
   to { filter: drop-shadow(0 0 7px #ffdf76); }
 }
+#objective {
+  display: flex;
+  white-space: nowrap;
+}
+#objective button {
+  height: 3em;
+  padding: 0 1em;
+}
+#reef:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding-left: 0.45em;
+}
+#reef[aria-expanded="true"] {
+  outline: 2px solid white;
+}
 #reef i {
+  width: 2.25em;
+  height: 2.25em;
   background-position: 0 100%;
 }
 section,
 aside {
-  bottom: calc(var(--bottom) + 6.6em);
+  text-align: center;
   border-radius: 1.4em;
-  padding: 0.8em;
-  width: max-content;
-  max-width: 96vw;
 }
 section button {
   height: auto;
@@ -314,15 +290,19 @@ small {
   margin-top: 0.3em;
 }
 aside {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--bottom);
+  width: max-content;
+  max-width: 96vw;
   pointer-events: none;
   padding: 0.62em 1.4em;
   font: 600 max(14px, 0.77em) system-ui;
-  bottom: calc(var(--bottom) + 8.4em);
   background: #032e3bee;
   border: 1px solid #ffdf92aa;
   box-shadow: 0 2px 12px #002a4555;
 }
-section:not([hidden]) + aside {
+section:not([hidden]) ~ aside {
   display: none;
 }
 @media (max-height: 500px) {
@@ -330,12 +310,20 @@ section:not([hidden]) + aside {
     --unit: 12px;
   }
 }
-#goal {
-  height: 3em;
-  padding: 0 1.25em;
-  white-space: nowrap;
+#reef:has(+ #goal:not([hidden])) {
+  border-radius: 3em 0 0 3em;
+  padding: 0 0.4em;
 }
-#goal.ready,
+#reef:has(+ #goal:not([hidden])) span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+#reef:not([hidden]) + #goal {
+  border-radius: 0 3em 3em 0;
+  padding-left: 0.65em;
+  margin-left: -2px;
+}
+#objective .ready,
 dialog button {
   background: linear-gradient(#fffac4, #ffca69);
   color: #482509;
@@ -344,8 +332,38 @@ dialog button {
   opacity: 1;
 }
 section {
-  max-height: calc(100dvh - 11.5em);
+  --width: min(19em, 96vw);
+  --left: clamp(
+    var(--edge),
+    var(--anchor) - var(--width) / 2,
+    100vw - var(--width) - var(--edge)
+  );
+  top: var(--top);
+  left: var(--left);
+  width: var(--width);
+}
+section::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--anchor) - var(--left));
+  transform: translateX(-50%);
+  border: 10px solid transparent;
+  border-bottom-color: var(--gold);
+}
+section > div {
+  padding: 0.8em;
+  max-height: calc(100dvh - var(--top) - var(--bottom) - 4px);
   overflow: auto;
+  border-radius: inherit;
+}
+@media (max-width: 600px), (max-width: 720px) and (orientation: portrait) {
+  section {
+    left: calc((100% - var(--width)) / 2);
+  }
+  section::before {
+    left: 50%;
+  }
 }
 section .plant {
   display: flex;
@@ -369,7 +387,7 @@ section .upgrade {
   width: 49%;
   margin: 0.4em 0;
 }
-section div {
+section > div > div {
   border-bottom: 1px solid #ffdf9255;
   margin-bottom: 0.7em;
 }
@@ -426,10 +444,17 @@ dialog button {
   padding: 0.8em 1.4em;
 }
 @media (max-width: 600px) {
-  #goal {
+  #objective {
     font-size: 0.8em;
-    padding: 0 0.85em;
+  }
+  #objective button {
+    min-height: 44px;
+    padding: 0 0.65em;
     height: 3.6em;
+  }
+  #pause {
+    min-width: 40px;
+    min-height: 40px;
   }
   output {
     padding: 0 0.6em 0 0.2em;
@@ -441,7 +466,7 @@ dialog button {
     width: 2em;
     height: 2em;
   }
-  section {
+  section > div {
     padding: 0.65em;
   }
 }
@@ -468,7 +493,7 @@ section .companion i {
 section .companion[aria-pressed='true'] {
   box-shadow: inset 0 0 0 1px var(--gold);
 }
-section > small {
+section > div > small {
   max-width: 19em;
   margin: 0.5em auto;
   font: normal max(13px, 0.76em) / 1.35 system-ui;
@@ -552,37 +577,24 @@ dialog button {
   section button {
     font-size: max(14px, 0.85em);
   }
-  section {
-    max-width: 98vw;
+  header {
+    gap: 0.25em;
+    font-size: 3.6vw;
   }
-  #goal {
-    font-size: clamp(12px, 3.5vw, 16px);
+  #objective {
+    font-size: 3.35vw;
   }
   output span {
     font-size: 1.05em;
   }
 }
 @media (max-height: 500px) {
-  nav button {
-    height: 4em;
-  }
-  nav i {
-    width: 2.5em;
-    height: 2.5em;
-  }
-  section {
-    bottom: calc(var(--bottom) + 5.6em);
-    max-height: calc(100dvh - 10em);
-  }
-  aside {
-    bottom: calc(var(--bottom) + 5em);
-  }
   #settings {
     padding: 1em;
   }
 }
 
-.opening > :is(header, nav, aside) {
+.opening > :is(header, aside) {
   display: none;
 }
 #home:not([hidden]) {
@@ -689,14 +701,33 @@ dialog button {
   }
 }
 #scent {
-  display: block;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--bottom);
+  pointer-events: none;
   appearance: none;
-  margin: 0 auto;
-  width: 54%;
-  height: 0.34em;
+  width: clamp(100px, 8em, 170px);
+  height: max(12px, 0.7em);
+  border: 2px solid var(--gold);
   background: #082837;
   border-radius: 1em;
+  box-shadow: 0 2px 6px #0129;
   overflow: hidden;
+  transition: opacity 0.3s;
+  --fill: linear-gradient(#ffed95, #f9a621);
+}
+#scent.danger {
+  --fill: linear-gradient(#ff8071, #ed2018);
+  border-color: #ffc2a9;
+  box-shadow: 0 0 10px #ed2018;
+}
+#scent[value="0"],
+section:not([hidden]) ~ #scent {
+  opacity: 0;
+}
+#scent:not([value="0"]) + aside {
+  bottom: calc(var(--bottom) + 24px);
 }
 #scent::-webkit-meter-bar {
   background: #082837;
@@ -704,10 +735,10 @@ dialog button {
   height: 100%;
 }
 #scent::-webkit-meter-optimum-value {
-  background: linear-gradient(90deg, #ffc947, #ff473a);
+  background: var(--fill);
 }
 #scent::-moz-meter-bar {
-  background: linear-gradient(90deg, #ffc947, #ff473a);
+  background: var(--fill);
 }
 #guide p:nth-of-type(4) i {
   background: url(/alien.webp) center / contain no-repeat;

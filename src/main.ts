@@ -82,11 +82,14 @@ const food: (Drop & { eater: Swimmer })[] = []
 const pearls: (Drop & { sprite: Sprite; value: number })[] = []
 const ripples: Drop[] = []
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!
-const panel = $('section')
+const panel = $('#reef-panel')
+const reefContents = $('#reef-panel > div')
+const header = $('header')
 const pause = $('#pause')
 const notice = $('aside')
 const cue = $('#cue')
-const reefButton = $('#reef')
+const reefButton = $('#reef') as HTMLButtonElement
+const reefLabel = $('#reef span')
 const balance = $('output span')
 const goal = $('#goal') as HTMLButtonElement
 const victory = document.querySelector<HTMLDialogElement>('#victory')!
@@ -160,7 +163,6 @@ let grotto = false,
   moonPearls = 0,
   companion = 0
 let plantedAt = -10
-let activeMenu = 'feed'
 try {
   const raw = localStorage.getItem('lagoon-v1')
   const saved = raw ? parseSave(raw) : null
@@ -212,7 +214,7 @@ const offers = species.map(({ name, cost, trait }, kind) => {
   button.onclick = () => {
     coins -= cost
     addFish(kind, width * 0.5, 400, 0.8)
-    menu()
+    showReef(false)
     save()
     tone(650)
     hint(name + ' joined your lagoon')
@@ -238,23 +240,29 @@ function refreshGoal() {
     'glow',
     !learned.has('reef') && !wave && !stopped && coins >= corals[0].cost,
   )
+  const separateAction = grotto ? tideReady() : pending || !next
+  reefButton.hidden = !!wave
+  reefButton.disabled = stopped
+  goal.hidden = !wave && !separateAction
+  reefLabel.textContent = 'Reef'
   if (wave instanceof Raid)
     goal.textContent = learned.has('raid') ? 'Alien raid!' : 'Tap repeatedly!'
   else if (wave) goal.textContent = grotto ? 'Tap blue only' : 'Clear the kelp!'
   else if (grotto) {
-    if (tide === tides.length) goal.textContent = 'Grotto saved ✓'
+    if (tide === tides.length) reefLabel.textContent = 'Grotto saved ✓'
     else if (tideReady()) goal.textContent = 'Start tide ' + (tide + 1)
     else
-      goal.textContent =
+      reefLabel.textContent =
         '☾ ' + moonPearls + '/' + tides[tide] + ' · Tide ' + (tide + 1)
   } else if (pending) goal.textContent = 'Retry kelp wave'
   else if (next)
-    goal.textContent = 'Reef ' + restored + '/3 · ' + next.cost + ' ◈'
+    reefLabel.textContent = 'Reef ' + restored + '/3 · ' + next.cost + ' ◈'
   else goal.textContent = 'Moonlit Grotto ›'
-  goal.classList.toggle(
+  reefButton.classList.toggle(
     'ready',
-    !wave && (grotto ? tideReady() : !next || pending || coins >= next.cost),
+    goal.hidden && !!next && coins >= next.cost,
   )
+  goal.classList.toggle('ready', !wave && separateAction)
   goal.disabled = stopped || !!wave
 }
 function save() {
@@ -346,11 +354,11 @@ function collect(index: number) {
   if (p.value >= 30 && tide < tides.length && !(wave instanceof Wave))
     moonPearls = Math.min(tides[tide], moonPearls + (p.value === 40 ? 2 : 1))
   save()
-  if (activeMenu !== 'feed') {
+  if (!panel.hidden) {
     const focus = Array.from(panel.querySelectorAll('button')).findIndex(
       (b) => b === document.activeElement,
     )
-    menu(activeMenu)
+    showReef(true)
     if (focus >= 0)
       panel.querySelectorAll('button')[focus]?.focus({ preventScroll: true })
   }
@@ -378,7 +386,7 @@ async function travel() {
   grotto = destination
   if (grotto && !school.some((v) => v.fish.kind === 4))
     addFish(4, width * 0.5, 315, 0.85)
-  menu()
+  showReef(false)
   save()
   hint(
     grotto
@@ -395,6 +403,7 @@ $('#wave').addEventListener('click', (e) => {
 function addScent() {
   scent.value = Math.min(scent.max, scent.value + 1)
   if (scent.value < scent.max) {
+    if (scent.value >= 4) scent.classList.add('danger')
     if (scent.value >= 4 && !learned.has('scent'))
       hint("Slow down! You're attracting aliens")
     return
@@ -437,8 +446,8 @@ function startRaid() {
   const hits = Math.min(savedRaidHits || Infinity, raidStages[stage].hits)
   savedRaidHits = 0
   const target = nextPrey()
-  $('nav').inert = true
-  scent.value = scent.max
+  scent.classList.remove('danger')
+  scent.value = 0
   const warning = target ? 'Protect your ' + species[target.kind].name : 'Alien raid!'
   hint(warning)
   tone(125)
@@ -455,8 +464,6 @@ function startRaid() {
       if (!raid.hits) {
         learned.add('raid')
         wave = undefined
-        scent.value = 0
-        $('nav').inert = false
         hint('Alien repelled!')
         tone(920)
       }
@@ -486,8 +493,7 @@ function startWave() {
     if (!pending) coins -= next.cost
     pending = true
   }
-  menu()
-  $('nav').inert = true
+  showReef(false)
   hint(
     grotto
       ? 'Guide every blue jellyfish · Avoid red ones'
@@ -495,7 +501,6 @@ function startWave() {
   )
   wave = new Wave(grotto ? tide : restored, grotto, companion === 1, (won) => {
     wave = undefined
-    $('nav').inert = false
     if (!won) {
       refreshGoal()
       hint(
@@ -543,10 +548,10 @@ function startWave() {
   })
   save()
 }
+reefButton.onclick = () => showReef(!!panel.hidden)
 goal.onclick = () => {
-  if (!grotto && restored === 3) return travel()
-  if (pending || (grotto && tideReady())) return startWave()
-  menu(activeMenu === 'reef' ? 'feed' : 'reef')
+  if (!grotto && restored === 3) travel()
+  else startWave()
 }
 
 function schoolScale() {
@@ -714,7 +719,10 @@ app.ticker.add((ticker) => {
     if (scent.value > 0) {
       const high = scent.value >= 4
       scent.value = Math.max(0, scent.value - dt / 3)
-      if (high && scent.value < 4) learned.add('scent')
+      if (high && scent.value < 4) {
+        scent.classList.remove('danger')
+        learned.add('scent')
+      }
     }
     wave?.update(dt, options.reduced)
   }
@@ -851,79 +859,87 @@ app.ticker.add((ticker) => {
   while (ripples[0]?.age > 0.7) ripples.shift()
 })
 
-function menu(id = 'feed') {
-  activeMenu = id
-  panel.hidden = id === 'feed'
-  panel.replaceChildren()
-  document
-    .querySelectorAll('nav button')
-    .forEach((b) => b.setAttribute('aria-pressed', String(b.id === id)))
-  if (id === 'reef') {
-    if (!learned.has('reef') && coins >= corals[0].cost) {
-      learned.add('reef')
-      save()
-    }
-    const next = corals[restored]
-    if (next) {
-      const plant = document.createElement('button')
-      plant.className = 'plant'
-      plant.innerHTML = `<i style="background-position:${(restored % 2) * 100}% ${Math.floor(restored / 2) * 100}%"></i><span>${pending ? 'Retry' : 'Plant'} ${next.name}<small>${pending ? 'Free retry' : next.cost + ' pearls'} · Clear the kelp</small></span>`
-      plant.disabled = !pending && coins < next.cost
-      plant.onclick = startWave
-      panel.append(plant)
-    } else {
-      const visit = document.createElement('button')
-      visit.className = 'plant'
-      visit.textContent = grotto
-        ? '‹ Return to Pearl Lagoon'
-        : 'Visit Moonlit Grotto ›'
-      visit.onclick = travel
-      panel.append(visit)
-      if (grotto) {
-        const details = document.createElement('small')
-        details.textContent =
-          tide === 3
-            ? 'All tides cleared · Mature Moonwings earn 40'
-            : 'Feed lanternfish or mature fish in their glow. Collect blue pearls to start a tide.'
-        panel.append(details)
-      }
-    }
-    if (restored) {
-      const choices = document.createElement('div')
-      for (const [i, name] of ['Hermit crab', 'Sea turtle'].entries()) {
-        const button = document.createElement('button')
-        button.className = 'upgrade companion'
-        button.setAttribute('aria-pressed', String(companion === i))
-        button.innerHTML = `<i style="background-position:${i * 100}% 0"></i>${name}<small>${i ? '1.5s more per target' : '+5 per pearl'}</small>`
-        button.onclick = () => {
-          companion = i
-          save()
-          menu('reef')
-        }
-        choices.append(button)
-      }
-      panel.append(choices)
-    }
-    const upgrades = document.createElement('div')
-    for (const [i, name] of ['Rich food', 'Pearl net'].entries()) {
-      const owned = i === 0 ? richFood : net
-      const cost = i === 0 ? 150 : 400
-      const button = document.createElement('button')
-      button.className = 'upgrade'
-      button.innerHTML = `${name}<small>${i === 0 ? 'Double growth' : 'Collect after 3s'}<br>${owned ? 'Equipped' : cost + ' pearls'}</small>`
-      button.disabled = owned || coins < cost
-      button.onclick = () => {
-        coins -= cost
-        if (i === 0) richFood = true
-        else net = true
-        save()
-        tone(650)
-        menu('reef')
-      }
-      upgrades.append(button)
-    }
-    panel.append(upgrades)
+function positionReef() {
+  if (panel.hidden) return
+  const button = reefButton.getBoundingClientRect()
+  panel.style.setProperty('--anchor', button.left + button.width / 2 + 'px')
+  panel.style.setProperty('--top', header.getBoundingClientRect().bottom + 14 + 'px')
+}
+window.addEventListener('resize', positionReef)
+header.addEventListener('pointerdown', (event) => {
+  if (!panel.hidden && !event.composedPath().includes(reefButton)) showReef(false)
+})
+
+function showReef(open: boolean) {
+  panel.hidden = !open
+  reefButton.setAttribute('aria-expanded', String(open))
+  reefContents.replaceChildren()
+  if (!open) return
+  if (!learned.has('reef') && coins >= corals[0].cost) {
+    learned.add('reef')
+    save()
   }
+  const next = corals[restored]
+  if (next) {
+    const plant = document.createElement('button')
+    plant.className = 'plant'
+    plant.innerHTML = `<i style="background-position:${(restored % 2) * 100}% ${Math.floor(restored / 2) * 100}%"></i><span>${pending ? 'Retry' : 'Plant'} ${next.name}<small>${pending ? 'Free retry' : next.cost + ' pearls'} · Clear the kelp</small></span>`
+    plant.disabled = !pending && coins < next.cost
+    plant.onclick = startWave
+    reefContents.append(plant)
+  } else {
+    const visit = document.createElement('button')
+    visit.className = 'plant'
+    visit.textContent = grotto
+      ? '‹ Return to Pearl Lagoon'
+      : 'Visit Moonlit Grotto ›'
+    visit.onclick = travel
+    reefContents.append(visit)
+    if (grotto) {
+      const details = document.createElement('small')
+      details.textContent =
+        tide === 3
+          ? 'All tides cleared · Mature Moonwings earn 40'
+          : 'Feed lanternfish or mature fish in their glow. Collect blue pearls to start a tide.'
+      reefContents.append(details)
+    }
+  }
+  if (restored) {
+    const choices = document.createElement('div')
+    for (const [i, name] of ['Hermit crab', 'Sea turtle'].entries()) {
+      const button = document.createElement('button')
+      button.className = 'upgrade companion'
+      button.setAttribute('aria-pressed', String(companion === i))
+      button.innerHTML = `<i style="background-position:${i * 100}% 0"></i>${name}<small>${i ? '1.5s more per target' : '+5 per pearl'}</small>`
+      button.onclick = () => {
+        companion = i
+        save()
+        showReef(true)
+      }
+      choices.append(button)
+    }
+    reefContents.append(choices)
+  }
+  const upgrades = document.createElement('div')
+  for (const [i, name] of ['Rich food', 'Pearl net'].entries()) {
+    const owned = i === 0 ? richFood : net
+    const cost = i === 0 ? 150 : 400
+    const button = document.createElement('button')
+    button.className = 'upgrade'
+    button.innerHTML = `${name}<small>${i === 0 ? 'Double growth' : 'Collect after 3s'}<br>${owned ? 'Equipped' : cost + ' pearls'}</small>`
+    button.disabled = owned || coins < cost
+    button.onclick = () => {
+      coins -= cost
+      if (i === 0) richFood = true
+      else net = true
+      save()
+      tone(650)
+      showReef(true)
+    }
+    upgrades.append(button)
+  }
+  reefContents.append(upgrades)
+  positionReef()
 }
 let resetMeter: (() => void) | undefined
 function togglePause() {
@@ -935,10 +951,9 @@ function togglePause() {
   refreshGoal()
   $('#wave').inert = stopped
   resetMeter?.()
-  menu()
+  showReef(false)
   pause.classList.toggle('play', stopped)
   pause.setAttribute('aria-label', stopped ? 'Resume' : 'Pause and settings')
-  $('nav').inert = stopped || !!wave
   clearTimeout(timer)
   notice.hidden = true
   if (stopped) {
@@ -1032,7 +1047,11 @@ document.addEventListener('keydown', (e) => {
   document.body.classList.add('keyboard')
   if (e.key === 'Escape') {
     e.preventDefault()
-    panel.hidden ? togglePause() : menu()
+    if (panel.hidden) togglePause()
+    else {
+      showReef(false)
+      reefButton.focus({ preventScroll: true })
+    }
     return
   }
   if (wave && !e.repeat && /^[a-z]$/i.test(e.key))
@@ -1042,17 +1061,10 @@ document.addEventListener('keydown', (e) => {
       )
       ?.click()
 })
-document.querySelectorAll<HTMLButtonElement>('nav button').forEach(
-  (b) =>
-    (b.onclick = () => {
-      menu(b.getAttribute('aria-pressed') === 'true' ? 'feed' : b.id)
-      if (b.id === 'feed') hint('Let the scent bar drain to avoid alien raids')
-    }),
-)
 canvas.onpointerdown = (e) => {
   if (opening || stopped || wave || e.button !== 0) return
   if (!panel.hidden) {
-    menu()
+    showReef(false)
     return
   }
   notice.hidden = true
