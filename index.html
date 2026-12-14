@@ -43,6 +43,9 @@
       <output><i></i><span>0</span></output>
       <div id="shop" role="group" aria-label="Buy fish"></div>
       <div id="objective">
+        <button id="school" aria-expanded="false" aria-controls="school-panel" aria-label="School" title="School">
+          <i></i><span>School</span>
+        </button>
         <button id="reef" aria-expanded="false" aria-controls="reef-panel" title="Reef">
           <i></i><span></span>
         </button>
@@ -57,6 +60,9 @@
       </button>
     </header>
     <section id="reef-panel" aria-label="Reef" hidden>
+      <div></div>
+    </section>
+    <section id="school-panel" aria-label="Your school" hidden>
       <div></div>
     </section>
     <meter id="scent" aria-label="Food scent" min="0" max="5" value="0"></meter>
@@ -87,9 +93,6 @@
       >
       <button id="resume" autofocus>Resume</button>
       <button id="home-link">Main menu</button>
-      <details id="traits">
-        <summary>Fish traits</summary>
-      </details>
       <details>
         <summary>Manage save</summary>
         <button id="export">Export save</button>
