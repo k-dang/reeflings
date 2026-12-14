@@ -59,7 +59,7 @@ The turtle adds 1.5 seconds per bite. Continuing a saved raid preserves fish los
 
 Open Reef to plant three corals for 300, 1,200 and 4,000 pearls. Each planting starts a kelp wave. Tap all the green tangles before any reach the sand. Retry a missed wave for free. After the last planting, keep playing in the restored lagoon.
 
-Reef also offers rich food for 150 pearls to double growth, a net for 400 to collect pearls after three seconds, and three lighting settings. Escape closes a menu or toggles pause.
+Reef also offers rich food for 150 pearls to double growth and a net for 400 to collect pearls after three seconds. Settings offers three reef lighting options. Escape closes a menu or toggles pause.
 
 The first planting unlocks companions. Select one in Reef. The hermit crab adds 5 to each pearl's value. The turtle gives you 1.5 extra seconds per target during challenges.
 

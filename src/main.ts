@@ -927,20 +927,6 @@ function menu(id = 'feed') {
       upgrades.append(button)
     }
     panel.append(upgrades)
-    panel.append('Reef lighting', document.createElement('br'))
-    for (const name of ['Daylight', 'Sunset', 'Moonlight']) {
-      const button = document.createElement('button')
-      button.textContent = name
-      const value = name === 'Daylight' ? '' : name.toLowerCase()
-      button.setAttribute('aria-pressed', String(light === value))
-      button.onclick = () => {
-        light = value
-        $('#lighting').className = light
-        save()
-        menu()
-      }
-      panel.append(button)
-    }
   }
 }
 let resetMeter: (() => void) | undefined
@@ -979,6 +965,13 @@ for (const key of ['music', 'effects', 'reduced'] as const) {
   }
 }
 document.body.classList.toggle('reduced', options.reduced)
+const lighting = document.querySelector<HTMLSelectElement>('#light')!
+lighting.value = light
+lighting.onchange = () => {
+  light = lighting.value
+  $('#lighting').className = light
+  save()
+}
 settings.oncancel = (e) => {
   e.preventDefault()
   togglePause()
