@@ -754,7 +754,9 @@ app.ticker.add((ticker) => {
     sprite.setSize(size)
     sprite.skew.x = options.reduced ? 0 : 0.025 * Math.sin(time + i)
   }
-  effects.clear()
+  // texture() draws at the last fill's alpha, which clear() keeps, so the
+  // fading meal bubbles from last frame would otherwise ghost the pellets.
+  effects.clear().setFillStyle({ alpha: 1 })
   for (const p of food) {
     p.y = Math.min(615, p.y + 46 * dt)
     p.age += dt
