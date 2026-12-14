@@ -12,6 +12,27 @@ function paint(
   return Texture.from(bitmap)
 }
 
+export function foodPellet(icons: Texture) {
+  // Isolate the front pellet beside the open tin in the Feed icon.
+  const pellet = paint(88, 68, (c) => {
+    c.beginPath()
+    c.ellipse(44, 34, 37, 26, -0.08, 0, Math.PI * 2)
+    c.save()
+    c.clip()
+    c.drawImage(icons.source.resource, 392, 467, 88, 68, 0, 0, 88, 68)
+    c.restore()
+    const rim = c.createLinearGradient(0, 6, 0, 62)
+    rim.addColorStop(0, '#fff2ad')
+    rim.addColorStop(0.55, '#ffae4a')
+    rim.addColorStop(1, '#9e351a')
+    c.strokeStyle = rim
+    c.lineWidth = 4
+    c.stroke()
+  })
+  pellet.source.autoGenerateMipmaps = true
+  return pellet
+}
+
 function sunlight() {
   return paint(512, 512, (c) => {
     for (const [x, w] of [

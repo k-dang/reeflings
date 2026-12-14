@@ -1,6 +1,6 @@
 import { Raid } from './raid'
 import { manageSave, parseSave, type Lesson } from './saves'
-import { scenery } from './scenery'
+import { foodPellet, scenery } from './scenery'
 import { mix, options, score, tone, unlockAudio } from './audio'
 import { FishView, fishTextures } from './fish-view'
 import { corals, createCorals, Wave, tides } from './reef'
@@ -52,6 +52,7 @@ turns.source.autoGenerateMipmaps = true
 plants.source.autoGenerateMipmaps = true
 moon.source.autoGenerateMipmaps = friends.source.autoGenerateMipmaps = true
 const textures = fishTextures(atlas, turns, moon)
+const pellet = foodPellet(icons)
 const pearl = new Texture({
   source: icons.source,
   frame: new Rectangle(761, 764, 353, 352),
@@ -667,11 +668,7 @@ function drawHunger(fish: Swimmer) {
       .circle(x - 25 * unit, y + 5 * unit, 2 * unit)
       .fill(0xffffff)
   } else {
-    effects
-      .circle(x - 25 * unit, y, 6 * unit)
-      .fill(0xd6460d)
-      .circle(x - 27 * unit, y - 2 * unit, 2 * unit)
-      .fill(0xffefa6)
+    effects.texture(pellet, 0xffffff, x - 34 * unit, y - 7 * unit, 18 * unit, 14 * unit)
   }
 }
 
@@ -753,14 +750,13 @@ app.ticker.add((ticker) => {
   for (const p of food) {
     p.y = Math.min(615, p.y + 46 * dt)
     p.age += dt
-    effects
-      .circle(p.x, p.y, 10)
-      .fill(0x802702)
-      .stroke({ color: 0xffdc74, width: 1.5 })
-      .circle(p.x - 2, p.y - 2, 6)
-      .fill(0xf65b16)
-      .circle(p.x - 4, p.y - 4, 2)
-      .fill(0xffefa6)
+    const tilt = options.reduced ? 0 : 0.28 * Math.sin(p.age * 3)
+    effects.context
+      .save()
+      .rotate(tilt)
+      .translate(p.x, p.y)
+      .texture(pellet, 0xffffff, -15, -11.5, 30, 23)
+      .restore()
   }
   while (food[0]?.age > 16) food.shift()
   const feeding = !opening && !wave && !victory.open && panel.hidden === true
