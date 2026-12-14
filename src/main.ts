@@ -90,6 +90,7 @@ const notice = $('aside')
 const cue = $('#cue')
 const reefButton = $('#reef') as HTMLButtonElement
 const reefLabel = $('#reef span')
+const reefPrice = $('#reef .price')
 const balance = $('output span')
 const goal = $('#goal') as HTMLButtonElement
 const victory = document.querySelector<HTMLDialogElement>('#victory')!
@@ -207,11 +208,19 @@ function fishIcon(kind: number) {
     (100 * frame.y) / (source.height - frame.height) + '%'
   return icon
 }
+for (const dialog of document.querySelectorAll('#settings, #guide')) {
+  const shoal = document.createElement('div')
+  shoal.className = 'shoal'
+  shoal.ariaHidden = 'true'
+  shoal.append(fishIcon(0), fishIcon(1))
+  dialog.prepend(shoal)
+}
 const offers = species.map(({ name, cost, trait }, kind) => {
   const button = document.createElement('button')
   button.setAttribute('aria-label', 'Buy ' + name + ' for ' + cost + ' pearls · ' + trait)
   const price = document.createElement('span')
-  price.textContent = '◈ ' + cost
+  price.className = 'price'
+  price.textContent = String(cost)
   button.append(fishIcon(kind), price)
   button.onclick = () => {
     coins -= cost
@@ -249,6 +258,7 @@ function refreshGoal() {
   reefButton.disabled = stopped
   goal.hidden = !wave && !separateAction
   reefLabel.textContent = 'Reef'
+  reefPrice.textContent = ''
   if (wave instanceof Raid)
     goal.textContent = learned.has('raid') ? 'Alien raid!' : 'Tap repeatedly!'
   else if (wave) goal.textContent = grotto ? 'Tap blue only' : 'Clear the kelp!'
@@ -259,9 +269,10 @@ function refreshGoal() {
       reefLabel.textContent =
         '☾ ' + moonPearls + '/' + tides[tide] + ' · Tide ' + (tide + 1)
   } else if (pending) goal.textContent = 'Retry kelp wave'
-  else if (next)
-    reefLabel.textContent = 'Reef ' + restored + '/3 · ' + next.cost + ' ◈'
-  else goal.textContent = 'Moonlit Grotto ›'
+  else if (next) {
+    reefLabel.textContent = 'Reef ' + restored + '/3'
+    reefPrice.textContent = String(next.cost)
+  } else goal.textContent = 'Moonlit Grotto ›'
   reefButton.classList.toggle(
     'ready',
     goal.hidden && !!next && coins >= next.cost,
@@ -899,7 +910,7 @@ function showSchool(open: boolean) {
     const row = document.createElement('div')
     row.className = counts[kind] ? 'owned' : 'unknown'
     row.append(fishIcon(kind))
-    const tag = counts[kind] ? '×' + counts[kind] : kind < 4 ? '◈ ' + cost : 'Grotto'
+    const tag = counts[kind] ? '×' + counts[kind] : kind < 4 ? `<span class="price">${cost}</span>` : 'Grotto'
     row.insertAdjacentHTML('beforeend', `<p><strong>${name}</strong>${trait}</p><em>${tag}</em>`)
     return row
   })

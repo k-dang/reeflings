@@ -40,14 +40,16 @@
     <div id="cue" role="status" hidden></div>
     <div id="wave"></div>
     <header>
-      <output><i></i><span>0</span></output>
-      <div id="shop" role="group" aria-label="Buy fish"></div>
-      <div id="objective">
+      <div id="collection">
+        <output><i></i><span>0</span></output>
         <button id="school" aria-expanded="false" aria-controls="school-panel" aria-label="School" title="School">
           <i></i><span>School</span>
         </button>
+      </div>
+      <div id="shop" role="group" aria-label="Buy fish"></div>
+      <div id="objective">
         <button id="reef" aria-expanded="false" aria-controls="reef-panel" title="Reef">
-          <i></i><span></span>
+          <i></i><span></span><span class="price"></span>
         </button>
         <button id="goal" hidden></button>
       </div>
