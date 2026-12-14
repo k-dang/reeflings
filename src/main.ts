@@ -193,12 +193,9 @@ try {
 }
 const tideReady = () => tide < tides.length && moonPearls >= tides[tide]
 const shop = $('#shop')
-const offers = species.map(({ name, cost, trait }, kind) => {
-  const row = document.createElement('p')
-  row.textContent = name + ' · ' + trait
-  $('#traits').append(row)
-  const button = document.createElement('button')
-  button.setAttribute('aria-label', 'Buy ' + name + ' for ' + cost + ' pearls · ' + trait)
+const schoolButton = $('#school') as HTMLButtonElement
+const schoolPanel = $('#school-panel')
+function fishIcon(kind: number) {
   const icon = document.createElement('i')
   const { frame, source } = textures[kind].side
   icon.style.backgroundImage = kind < 4 ? 'url(/fish.webp)' : 'url(/moonfish.webp)'
@@ -208,9 +205,14 @@ const offers = species.map(({ name, cost, trait }, kind) => {
   icon.style.backgroundPosition =
     (100 * frame.x) / (source.width - frame.width) + '% ' +
     (100 * frame.y) / (source.height - frame.height) + '%'
+  return icon
+}
+const offers = species.map(({ name, cost, trait }, kind) => {
+  const button = document.createElement('button')
+  button.setAttribute('aria-label', 'Buy ' + name + ' for ' + cost + ' pearls · ' + trait)
   const price = document.createElement('span')
   price.textContent = '◈ ' + cost
-  button.append(icon, price)
+  button.append(fishIcon(kind), price)
   button.onclick = () => {
     coins -= cost
     addFish(kind, width * 0.5, 400, 0.8)
@@ -233,6 +235,8 @@ function refreshGoal() {
     button.disabled = full || coins < species[kind].cost
     button.title = full ? 'Lagoon full' : button.getAttribute('aria-label')!
   })
+  schoolButton.hidden = !!wave
+  schoolButton.disabled = stopped
   shop.classList.toggle('full', full)
   balance.textContent = String(coins)
   const next = corals[restored]
@@ -548,7 +552,10 @@ function startWave() {
   })
   save()
 }
-reefButton.onclick = () => showReef(!!panel.hidden)
+reefButton.onclick = () => {
+  showSchool(false)
+  showReef(!!panel.hidden)
+}
 goal.onclick = () => {
   if (!grotto && restored === 3) travel()
   else startWave()
@@ -867,10 +874,40 @@ function positionReef() {
   panel.style.setProperty('--anchor', button.left + button.width / 2 + 'px')
   panel.style.setProperty('--top', header.getBoundingClientRect().bottom + 14 + 'px')
 }
-window.addEventListener('resize', positionReef)
-header.addEventListener('pointerdown', (event) => {
-  if (!panel.hidden && !event.composedPath().includes(reefButton)) showReef(false)
+window.addEventListener('resize', () => {
+  positionReef()
+  if (!schoolPanel.hidden) showSchool(true)
 })
+header.addEventListener('pointerdown', (event) => {
+  const path = event.composedPath()
+  if (!panel.hidden && !path.includes(reefButton)) showReef(false)
+  if (!schoolPanel.hidden && !path.includes(schoolButton)) showSchool(false)
+})
+schoolButton.querySelector('i')!.replaceWith(fishIcon(0))
+schoolButton.onclick = () => showSchool(!!schoolPanel.hidden)
+
+// Every species with its trait: owned ones with a count, the rest as silhouettes.
+function showSchool(open: boolean) {
+  schoolPanel.hidden = !open
+  schoolButton.setAttribute('aria-expanded', String(open))
+  if (!open) return
+  showReef(false)
+  const counts = species.map((_, kind) => school.filter((v) => v.fish.kind === kind).length)
+  const heading = document.createElement('h2')
+  heading.innerHTML = `Your school<small>${counts.filter(Boolean).length} / ${species.length} found</small>`
+  const rows = species.map(({ name, cost, trait }, kind) => {
+    const row = document.createElement('div')
+    row.className = counts[kind] ? 'owned' : 'unknown'
+    row.append(fishIcon(kind))
+    const tag = counts[kind] ? '×' + counts[kind] : kind < 4 ? '◈ ' + cost : 'Grotto'
+    row.insertAdjacentHTML('beforeend', `<p><strong>${name}</strong>${trait}</p><em>${tag}</em>`)
+    return row
+  })
+  schoolPanel.firstElementChild!.replaceChildren(heading, ...rows)
+  const button = schoolButton.getBoundingClientRect()
+  schoolPanel.style.setProperty('--anchor', button.left + button.width / 2 + 'px')
+  schoolPanel.style.setProperty('--top', header.getBoundingClientRect().bottom + 14 + 'px')
+}
 
 function showReef(open: boolean) {
   panel.hidden = !open
@@ -954,6 +991,7 @@ function togglePause() {
   $('#wave').inert = stopped
   resetMeter?.()
   showReef(false)
+  showSchool(false)
   pause.classList.toggle('play', stopped)
   pause.setAttribute('aria-label', stopped ? 'Resume' : 'Pause and settings')
   clearTimeout(timer)
@@ -1049,11 +1087,13 @@ document.addEventListener('keydown', (e) => {
   document.body.classList.add('keyboard')
   if (e.key === 'Escape') {
     e.preventDefault()
-    if (panel.hidden) togglePause()
-    else {
+    if (!panel.hidden) {
       showReef(false)
       reefButton.focus({ preventScroll: true })
-    }
+    } else if (!schoolPanel.hidden) {
+      showSchool(false)
+      schoolButton.focus({ preventScroll: true })
+    } else togglePause()
     return
   }
   if (wave && !e.repeat && /^[a-z]$/i.test(e.key))
@@ -1065,8 +1105,9 @@ document.addEventListener('keydown', (e) => {
 })
 canvas.onpointerdown = (e) => {
   if (opening || stopped || wave || e.button !== 0) return
-  if (!panel.hidden) {
+  if (!panel.hidden || !schoolPanel.hidden) {
     showReef(false)
+    showSchool(false)
     return
   }
   notice.hidden = true
@@ -1141,3 +1182,4 @@ play.onclick = () => {
   else if (restored === 3) hint('Moonlit Grotto is open · Tap the top button to visit')
   save()
 }
+

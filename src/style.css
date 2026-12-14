@@ -801,3 +801,74 @@ section:not([hidden]) ~ #scent {
 .alien.prowling::after {
   display: none;
 }
+
+#school:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-right: 0.5em;
+}
+#school[aria-expanded='true'] {
+  outline: 2px solid white;
+}
+#school i {
+  width: 2.4em;
+  height: auto;
+}
+@media (max-width: 600px), (max-width: 720px) and (orientation: portrait) {
+  #school {
+    padding: 0 0.6em;
+  }
+  #school span {
+    display: none;
+  }
+}
+#school-panel h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 0.3em;
+  font-size: 1em;
+  color: var(--gold);
+}
+#school-panel h2 small {
+  margin: 0;
+  color: inherit;
+  font-size: 0.75em;
+}
+#school-panel > div > div {
+  display: grid;
+  grid-template-columns: 3.5em 1fr auto;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0.35em 0;
+  text-align: left;
+}
+#school-panel > div > div:last-child {
+  border: 0;
+}
+#school-panel i {
+  width: 3.5em;
+  height: auto;
+  margin: 0;
+}
+#school-panel p {
+  margin: 0;
+  font: 500 max(13px, 0.72em) system-ui;
+}
+#school-panel strong {
+  display: block;
+  font: bold max(14px, 0.85em) Georgia, serif;
+}
+#school-panel em {
+  font-style: normal;
+  color: var(--gold);
+  font-size: 0.85em;
+}
+#school-panel .unknown i {
+  filter: brightness(0) opacity(0.5);
+}
+#school-panel .unknown :is(strong, em) {
+  opacity: 0.6;
+}
