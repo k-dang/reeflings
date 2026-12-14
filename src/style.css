@@ -95,9 +95,10 @@ header {
   position: fixed;
   top: max(2.2vh, env(safe-area-inset-top), 12px);
   inset-inline: var(--edge);
-  display: flex;
+  /* Fixed tracks: a growing pearl count or Reef label must not shift the shop. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
   gap: 0.5em;
   font-size: min(var(--unit), 1.7vw);
   pointer-events: none;
@@ -106,6 +107,20 @@ header button,
 header output {
   position: relative;
   pointer-events: auto;
+}
+header output {
+  grid-column: 1;
+  justify-self: start;
+}
+#shop {
+  grid-column: 2;
+}
+#objective {
+  grid-column: 3;
+  justify-self: end;
+}
+#pause {
+  grid-column: 4;
 }
 #shop:not([hidden]) {
   display: flex;
@@ -159,13 +174,19 @@ header output {
 }
 @media (max-width: 600px), (max-width: 720px) and (orientation: portrait) {
   header {
-    flex-wrap: wrap;
+    grid-template-columns: 1fr auto auto;
     font-size: min(var(--unit), 4vw);
   }
   #shop {
-    order: 1;
-    width: 100%;
+    grid-row: 2;
+    grid-column: 1 / -1;
     font-size: clamp(11px, 3.4vw, 16px);
+  }
+  #objective {
+    grid-column: 2;
+  }
+  #pause {
+    grid-column: 3;
   }
   #shop button {
     min-height: 44px;
