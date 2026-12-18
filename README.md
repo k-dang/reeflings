@@ -20,7 +20,7 @@ For a local check, run `bun run build` and `bun run cf deploy dist --dry-run`. T
 
 ## Playing
 
-Choose **Play** for a new lagoon or **Continue** to resume. You start with two young Darters and no pearls. Feed each one and collect both pearls to afford a third Darter.
+Choose **Play** for a new lagoon or **Continue** to resume. You start with two young Darters and no pearls. Feed the one with an amber bar first. Keep both well fed and collect their first two pearls to afford a third Darter.
 
 Under **Settings → Manage save**, export a JSON backup before changing browsers or moving to a new domain. Importing a backup or starting a new game asks for confirmation before replacing local progress.
 
@@ -32,30 +32,47 @@ Tab moves between menus and actions. During a challenge, use the letter badges o
 
 Press Escape to close a menu or open the pause screen. Music starts after your first interaction. Pause to change music, sound effects and reduced motion. Reduced motion defaults to the device preference and still allows fish and challenge targets to swim.
 
-Tap open water to feed a nearby fish. Fish grow with each meal, mature after ten meals and usually take three seconds to digest it. Most meals produce a pearl worth 10, or 20 for a mature fish. Tap pearls to collect them. The aquarium holds 24 loose pearls, including those from pending meals. Tap a fish portrait at the top to buy it for the displayed price. Affordable fish light up. Your school holds 16 fish, plus two reserved spots for the grotto unlocks. Check Fish traits in Settings or hover over a portrait to see each species’ bonus.
+Tap the water near a fish to drop a free pellet. Meals restore fullness and growth. Young fish mature after five ordinary meals. While well fed, young fish produce a pearl worth 10 every nine seconds and adults produce one worth 20 every six seconds. Hunger pauses that clock. Tap pearls to collect them. The aquarium holds 24 loose pearls. At capacity, fish wait for space and you can still feed them.
+
+Tap a fish portrait at the top to buy it for the displayed price. Affordable fish light up. Your school holds 16 fish, plus two reserved spots for the grotto unlocks. Open **School** or hover over a portrait to see each species’ bonus.
 
 | Fish     | Cost | Trait                                                     |
 | -------- | ---- | --------------------------------------------------------- |
-| Darter   | 20   | Digests in 1.5 seconds, so it is ready to eat again sooner |
+| Darter   | 20   | Notices food from twice as far away before getting hungry |
 | Rosetail | 30   | Grows twice as fast                                       |
-| Veiltail | 50   | Drops gold pearls from its first meal                     |
-| Puffer   | 60   | Drops two pearls per meal but swims slowly                |
+| Veiltail | 50   | Produces gold pearls even when young                      |
+| Puffer   | 60   | Produces two pearls at once and prefers food close by     |
 
-Only two pellets can sink at once. Each pellet adds a fifth to the scent bar that appears at the bottom of the tank. It turns red near the limit and drains by a fifth every three seconds. Filling the bar triggers an alien raid.
+Two pellets can sink at once. An eaten pellet adds one point to the scent bar. A pellet that reaches the sand adds three. Scent drains by one point every five seconds of play. The bar turns red at five points and triggers a raid at eight.
 
 ### Alien raids
 
-Tap the alien or press **A** repeatedly to empty its pink health bar. Each time the gold timer runs out, the alien eats the largest vulnerable fish and starts another chase. Damage to the alien carries over between bites. The last fish in your school and your last Lanternfish and Moonwing are safe. When only protected fish remain, the alien prowls until you defeat it.
+The gold ring marks the largest vulnerable fish. Tap the alien or press **A** to fire. The laser recharges in a quarter second. Its coloured ring lights up when ready. The pink bar shows health and the gold timer shows time to impact.
 
-| Habitat | Hits to repel | Seconds per bite |
+- **Hunter** chases a fish. Hit the side facing the fish to push the alien away and buy time. The arrow keys fire a shot that pushes in the chosen direction.
+- **Armoured** joins after the first coral. Its dashed rim turns gold before the shield closes. A blocked shot does no damage and takes 0.65 seconds to recharge.
+- **Spitter** joins after the second coral. Tap its fireballs or press **S** to intercept them before they reach a fish. The laser shares its cooldown between targets.
+
+Raids rotate through the unlocked aliens. Each bite or fireball hit takes one fish. Damage to the alien carries over. The last fish in your school and your last Lanternfish and Moonwing are safe. When only protected fish remain, the alien prowls until you defeat it.
+
+| Habitat | Alien health | Seconds per bite |
 | --- | ---: | ---: |
-| Starting lagoon | 4 | 6 |
-| One coral | 5 | 5.5 |
-| Two corals | 6 | 5 |
-| Restored lagoon | 7 | 5 |
-| Moonlit Grotto | 8 | 4.5 |
+| Starting lagoon | 9 | 6 |
+| One coral | 14 | 5.5 |
+| Two corals | 20 | 5 |
+| Restored lagoon | 26 | 5 |
+| Moonlit Grotto | 32 | 4.5 |
 
-The turtle adds 1.5 seconds per bite. Continuing a saved raid preserves fish losses and remaining hits and starts a fresh bite timer.
+Fireballs take 1.8 seconds to reach a fish in the lagoon and 1.62 seconds in the grotto. The turtle adds 1.5 seconds to each bite or fireball. Continuing a saved raid preserves the alien type, remaining health and fish losses, and restarts the attack timer.
+
+You start with a free Basic laser. Tap the laser beside the fish portraits to buy the next permanent upgrade. The shop shows **MAX** once you have the Plasma laser. You can upgrade even when the lagoon is full.
+
+| Laser | Upgrade cost | Damage per shot |
+| --- | ---: | ---: |
+| Basic | Free | 1 |
+| Focused | 150 | 2 |
+| Pulse | 400 | 3 |
+| Plasma | 800 | 4 |
 
 Tap the coral at the top to open Reef and plant three corals for 300, 1,200 and 4,000 pearls. Each planting starts a kelp wave. Tap all the green tangles before any reach the sand. Retry a missed wave for free. After the last planting, keep playing in the restored lagoon.
 
@@ -65,17 +82,17 @@ The first planting unlocks companions. Select one in Reef. The hermit crab adds 
 
 ## Hunger
 
-Each meal resets a fish’s hunger timer to 75 seconds. The starting school gets staggered timers so you can pace meals. An amber bar appears with 35 seconds left. It turns red and shows an exclamation mark for the last 12 seconds. Tap near the bar to feed that fish. Its timer stops while it chases the pellet.
+Each pellet restores 22.5 seconds of fullness, up to 75 seconds. Fish with at least 60 seconds left ignore food. Below 60 they take nearby pellets. At 37.5 seconds an amber bar appears and they chase food across the lagoon. In the last 15 seconds the bar turns red and they swim faster for food. Tap near the bar to give them the best chance of catching a pellet. Hunger pauses during the chase.
 
-When the bar empties, the fish starves and leaves the school. The last fish in the school, the last Lanternfish and the last Moonwing survive at the cost of up to five ordinary meals of growth. Hunger pauses in menus, during challenges and raids, and while the game is hidden or closed. Older saves start with staggered timers.
+When the bar empties, the fish starves and leaves the school. Protected fish survive, lose up to 0.15 growth and stay hungry until fed. Hunger, scent and pearl production pause in menus, during challenges and raids, and while the game is hidden or closed.
 
 ## Moonlit Grotto
 
 After restoring all three corals, tap the top button to visit the grotto. The school travels with you. Use Reef to return to the lagoon.
 
-Feed the new lanternfish to expand its glow. In the grotto, it and any mature fish feeding inside the glow produce blue moon pearls worth 30. Collect 15, 30 and 50 moon pearls for the three tides. Tap the top button to start each tide. Guide every blue jellyfish before it surfaces and leave the red ones alone.
+Keep the new Lanternfish well fed to maintain its glow. Growth expands the glow. In the grotto, the Lanternfish and adults inside its glow produce blue moon pearls worth 30. Collect 15, 30 and 50 moon pearls for the three tides. Tap the top button to start each tide. Guide every blue jellyfish before it surfaces and leave the red ones alone.
 
-The first tide unlocks the Moonwing. Mature Moonwings feeding in the glow produce pearls worth 40 that count twice. The second tide awards 1,000 pearls. After the third, mature Moonwings produce double moon pearls anywhere in the grotto.
+The first tide unlocks the Moonwing. Mature Moonwings in the glow produce pearls worth 40 that count twice. The second tide awards 1,000 pearls. After the third, mature Moonwings produce double moon pearls anywhere in the grotto.
 
 The browser saves both habitats' progress, your school, companion, balance, loose pearls, upgrades and lighting locally. Reloading during a wave gives you a free retry.
 

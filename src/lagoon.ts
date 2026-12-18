@@ -1,11 +1,9 @@
-// Each species has one trait: digest is seconds between meals, growth multiplies
-// size gained per meal, pearls is pearls per meal and golden fish drop mature
-// pearls from their first meal.
+// Reach scales how far a fish notices food before it gets hungry.
 export const species = [
   {
     name: 'Veiltail',
     trait: 'Gold from the start',
-    digest: 3,
+    reach: 1,
     growth: 1,
     pearls: 1,
     golden: true,
@@ -21,7 +19,7 @@ export const species = [
   {
     name: 'Rosetail',
     trait: 'Grows twice as fast',
-    digest: 3,
+    reach: 1,
     growth: 2,
     pearls: 1,
     golden: false,
@@ -36,8 +34,8 @@ export const species = [
   },
   {
     name: 'Puffer',
-    trait: 'Two pearls a meal',
-    digest: 3,
+    trait: 'Twin pearls · Feed up close',
+    reach: 0.7,
     growth: 1,
     pearls: 2,
     golden: false,
@@ -52,8 +50,8 @@ export const species = [
   },
   {
     name: 'Darter',
-    trait: 'Digests in 1.5s',
-    digest: 1.5,
+    trait: 'Spots food twice as far away',
+    reach: 2,
     growth: 1,
     pearls: 1,
     golden: false,
@@ -68,8 +66,8 @@ export const species = [
   },
   {
     name: 'Lanternfish',
-    trait: 'Glow makes moon pearls',
-    digest: 3,
+    trait: 'Glows while well fed',
+    reach: 1,
     growth: 1,
     pearls: 1,
     golden: false,
@@ -85,7 +83,7 @@ export const species = [
   {
     name: 'Moonwing',
     trait: 'Double moons in glow',
-    digest: 3,
+    reach: 1,
     growth: 1,
     pearls: 1,
     golden: false,
@@ -102,20 +100,65 @@ export const species = [
 export const initial = [3, 3]
 export const limit = 16
 export const raidStages = [
-  { hits: 4, seconds: 6 },
-  { hits: 5, seconds: 5.5 },
-  { hits: 6, seconds: 5 },
-  { hits: 7, seconds: 5 },
-  { hits: 8, seconds: 4.5 },
+  { hits: 9, seconds: 6 },
+  { hits: 14, seconds: 5.5 },
+  { hits: 20, seconds: 5 },
+  { hits: 26, seconds: 5 },
+  { hits: 32, seconds: 4.5 },
+]
+export const aliens = ['Hunter', 'Armoured', 'Spitter'] as const
+export type Alien = (typeof aliens)[number]
+export const lasers = [
+  { name: 'Basic', cost: 0, damage: 1, color: '#61edff', pitch: 740 },
+  { name: 'Focused', cost: 150, damage: 2, color: '#91ff72', pitch: 880 },
+  { name: 'Pulse', cost: 400, damage: 3, color: '#ffe16b', pitch: 1100 },
+  { name: 'Plasma', cost: 800, damage: 4, color: '#f996ff', pitch: 1320 },
 ]
 export const mealInterval = 75
-export const hungryAt = 35
-export const urgentAt = 12
+export const fullAt = mealInterval * 0.8
+export const hungryAt = mealInterval * 0.5
+export const urgentAt = mealInterval * 0.2
+export const pearlLimit = 24
+export const juvenileInterval = 9
+export const scentLimit = 8
+export const wasteScent = 3
 export const clamp = (n: number, min: number, max: number) =>
   Math.max(min, Math.min(max, n))
 const random = (min: number, max: number) => min + Math.random() * (max - min)
 export type Point = { x: number; y: number }
 export type Drop = Point & { age: number }
+export type Pellet = Drop & { eater?: Swimmer }
+
+function findEater(pellet: Pellet, fish: Swimmer[], food: Pellet[], scale: number) {
+  let best = Infinity
+  for (const f of fish) {
+    if (f.mealTime >= fullAt || food.some((p) => p.eater === f)) continue
+    const gap = Math.hypot(f.x - pellet.x, f.y - pellet.y)
+    const type = species[f.kind]
+    const reach = Math.max(65, 190 * f.size * scale) * type.reach
+    if (f.mealTime > hungryAt && gap > reach) continue
+    // Favour a nearby hungry fish without pulling food across the whole tank.
+    const score = gap * (f.mealTime <= urgentAt ? 0.35 : f.mealTime <= hungryAt ? 0.6 : 1)
+    if (score < best) {
+      best = score
+      pellet.eater = f
+    }
+  }
+}
+
+export function sinkFood(food: Pellet[], fish: Swimmer[], dt: number, scale: number) {
+  let waste = 0
+  for (let i = 0; i < food.length; i++) {
+    const pellet = food[i]
+    pellet.y += 72 * dt
+    pellet.age += dt
+    if (pellet.y >= 685) {
+      food.splice(i--, 1)
+      waste++
+    } else if (!pellet.eater) findEater(pellet, fish, food, scale)
+  }
+  return waste
+}
 
 export class Swimmer {
   phase = random(0, 6)
@@ -125,8 +168,8 @@ export class Swimmer {
   gape = 0
   approach = 0
   bite = 0
-  digestion = 0
-  mealTime = mealInterval
+  mealTime = fullAt
+  pearlTime = 0
   vy = 0
   turn = 0
   target: Point
@@ -145,6 +188,21 @@ export class Swimmer {
     this.target = { x: x + dir * 230, y: y + random(-60, 60) }
   }
 
+  eat(richFood: boolean) {
+    this.mealTime = Math.min(mealInterval, this.mealTime + mealInterval * 0.3)
+    const growth = (richFood ? 12 : 6) * species[this.kind].growth
+    this.size = Math.min(1.15, (Math.round(this.size * 100) + growth) / 100)
+  }
+
+  produce(dt: number, space: number) {
+    if (this.mealTime <= hungryAt) return false
+    const interval = this.size >= 1.1 ? 6 : juvenileInterval
+    this.pearlTime = Math.min(interval, this.pearlTime + dt)
+    if (this.pearlTime < interval || space < species[this.kind].pearls) return false
+    this.pearlTime = 0
+    return true
+  }
+
   swim(
     dt: number,
     width: number,
@@ -156,7 +214,6 @@ export class Swimmer {
     const type = species[this.kind]
     const length = type.width * this.size * scale
     this.bite = Math.max(0, this.bite - dt)
-    this.digestion = Math.max(0, this.digestion - dt)
     this.turn = Math.max(0, this.turn - dt / type.turnTime)
     this.blinkIn -= dt
     if (this.blinkIn < 0) this.blinkIn = random(2.8, 7)
@@ -189,7 +246,9 @@ export class Swimmer {
       this.kind === 3
         ? 0.42 + 1.75 * Math.max(0, stroke) ** 2
         : 1 + 0.32 * stroke
-    const speed = chase ? 180 + type.speed : type.speed * pace * this.tempo
+    const speed = chase
+      ? (this.mealTime <= urgentAt ? 310 : 180) + type.speed
+      : type.speed * pace * this.tempo
     const gain = speed / Math.max(chase ? 40 : 85, distance)
     const ease = 1 - Math.exp(-dt * (chase ? 10 : this.kind === 3 ? 4 : 2))
     let drift = 0
@@ -242,8 +301,6 @@ export class Swimmer {
       this.facing === this.approach
     ) {
       this.bite = 0.65
-      this.digestion = type.digest
-      this.mealTime = mealInterval
       this.approach = 0
       this.wanderTime = 6
       this.target = {

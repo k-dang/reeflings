@@ -15,7 +15,9 @@ import {
   Texture,
 } from 'pixi.js'
 import {
-  Swimmer, clamp, hungryAt, initial, limit, mealInterval, raidStages, species, urgentAt, type Drop,
+  Swimmer, aliens, clamp, fullAt, hungryAt, initial, lasers, limit, pearlLimit,
+  raidStages, scentLimit, sinkFood, species, urgentAt, wasteScent,
+  type Alien, type Drop, type Pellet,
 } from './lagoon'
 
 const canvas = document.querySelector('canvas')!
@@ -78,7 +80,7 @@ const companions = [0, 1].map((i) => {
   return sprite
 })
 const effects = new Graphics()
-const food: (Drop & { eater: Swimmer })[] = []
+const food: Pellet[] = []
 const pearls: (Drop & { sprite: Sprite; value: number })[] = []
 const ripples: Drop[] = []
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!
@@ -132,7 +134,7 @@ function addFish(kind: number, x: number, y: number, size = 1, dir = 1) {
   return fish
 }
 function dropPearl(x: number, y: number, value = 10) {
-  if (pearls.length >= 24) return
+  if (pearls.length >= pearlLimit) return
   const sprite = app.stage.addChild(new Sprite(pearl))
   sprite.anchor.set(0.5)
   if (value === 20) sprite.tint = 0xffce59
@@ -146,11 +148,13 @@ function dropPearl(x: number, y: number, value = 10) {
   })
 }
 
+let checkpointIn = 5
 let coins = 0
 let light = ''
 let kinds = initial
 let sizes: number[] = []
 let mealTimes: number[] = []
+let pearlTimes: number[] = []
 let loose: { x: number; y: number; value: number }[] = []
 let restored = 0,
   pending = false,
@@ -158,7 +162,10 @@ let restored = 0,
   net = false
 let wave: Wave | Raid | undefined
 let savedRaidHits = 0
+let raidKind: Alien = 'Hunter'
+let laser = 0
 const scent = document.querySelector<HTMLMeterElement>('#scent')!
+scent.max = scentLimit
 let grotto = false,
   tide = 0,
   moonPearls = 0,
@@ -170,6 +177,8 @@ try {
   returning = !!saved
   if (saved) {
     learned = new Set(saved.learned)
+    scent.value = saved.scent
+    scent.classList.toggle('danger', scent.value >= scentLimit - wasteScent)
     if (saved.options) Object.assign(options, saved.options)
     ;({
       coins,
@@ -178,12 +187,15 @@ try {
       loose = [],
       sizes = [],
       mealTimes = [],
+      pearlTimes,
       restored = 0,
       pending = false,
       richFood = false,
       net = false,
       grotto = false,
       raidHits: savedRaidHits = 0,
+      raidKind,
+      laser,
       tide = 0,
       moonPearls = 0,
       companion = 0,
@@ -194,6 +206,10 @@ try {
 }
 const tideReady = () => tide < tides.length && moonPearls >= tides[tide]
 const shop = $('#shop')
+const fishOffers = $('#fish-offers')
+const laserButton = $('#laser') as HTMLButtonElement
+const laserIcon = $('#laser i')
+const laserPrice = $('#laser .price')
 const schoolButton = $('#school') as HTMLButtonElement
 const schoolPanel = $('#school-panel')
 function fishIcon(kind: number) {
@@ -230,9 +246,21 @@ const offers = species.map(({ name, cost, trait }, kind) => {
     tone(650)
     hint(name + ' joined your lagoon')
   }
-  shop.append(button)
+  fishOffers.append(button)
   return button
 })
+
+laserButton.onclick = () => {
+  const upgrade = lasers[laser + 1]
+  if (!upgrade || coins < upgrade.cost) return
+  coins -= upgrade.cost
+  laser++
+  showReef(false)
+  showSchool(false)
+  save()
+  tone(650)
+  hint(upgrade.name + ' laser equipped · ' + upgrade.damage + ' damage per shot')
+}
 
 function refreshGoal() {
   shop.hidden = !!wave
@@ -244,9 +272,19 @@ function refreshGoal() {
     button.disabled = full || coins < species[kind].cost
     button.title = full ? 'Lagoon full' : button.getAttribute('aria-label')!
   })
+  fishOffers.classList.toggle('full', full)
+  const current = lasers[laser]
+  const upgrade = lasers[laser + 1]
+  laserButton.disabled = !upgrade || coins < upgrade.cost
+  laserButton.classList.toggle('max', !upgrade)
+  laserButton.title = upgrade
+    ? `Upgrade to ${upgrade.name} laser for ${upgrade.cost} pearls · ${current.damage} → ${upgrade.damage} damage per shot`
+    : `${current.name} laser equipped · ${current.damage} damage per shot · Max level`
+  laserButton.setAttribute('aria-label', laserButton.title)
+  laserIcon.style.backgroundPositionX = Math.min(laser, lasers.length - 2) * 50 + '%'
+  laserPrice.textContent = upgrade ? String(upgrade.cost) : 'MAX'
   schoolButton.hidden = !!wave
   schoolButton.disabled = stopped
-  shop.classList.toggle('full', full)
   balance.textContent = String(coins)
   const next = corals[restored]
   reefButton.classList.toggle(
@@ -259,9 +297,12 @@ function refreshGoal() {
   goal.hidden = !wave && !separateAction
   reefLabel.textContent = 'Reef'
   reefPrice.textContent = ''
-  if (wave instanceof Raid)
-    goal.textContent = learned.has('raid') ? 'Alien raid!' : 'Tap repeatedly!'
-  else if (wave) goal.textContent = grotto ? 'Tap blue only' : 'Clear the kelp!'
+  if (wave instanceof Raid) {
+    goal.textContent = wave.kind + ' · ' + wave.hits + ' HP'
+    const weapon = document.createElement('small')
+    weapon.textContent = wave.laser.name + ' laser · ' + wave.laser.damage + ' dmg'
+    goal.append(weapon)
+  } else if (wave) goal.textContent = grotto ? 'Tap blue only' : 'Clear the kelp!'
   else if (grotto) {
     if (tide === tides.length) reefLabel.textContent = 'Grotto saved ✓'
     else if (tideReady()) goal.textContent = 'Start tide ' + (tide + 1)
@@ -281,6 +322,7 @@ function refreshGoal() {
   goal.disabled = stopped || !!wave
 }
 function save() {
+  checkpointIn = 5
   refreshGoal()
   if ((opening && !returning) || corrupt) return
   try {
@@ -294,12 +336,16 @@ function save() {
         kinds: school.map((s) => s.fish.kind),
         sizes: school.map((s) => s.fish.size),
         mealTimes: school.map((s) => s.fish.mealTime),
+        pearlTimes: school.map((s) => s.fish.pearlTime),
+        scent: scent.value,
         restored,
         pending,
         richFood,
         net,
         grotto,
         raidHits: wave instanceof Raid ? wave.hits : savedRaidHits,
+        raidKind,
+        laser,
         tide,
         moonPearls,
         companion,
@@ -330,7 +376,8 @@ kinds.forEach((kind, i) => {
     1,
   ]
   const fish = addFish(kind, width * x, y, sizes[i] ?? 0.8, dir)
-  fish.mealTime = mealTimes[i] ?? mealInterval - (30 * i) / kinds.length
+  fish.mealTime = mealTimes[i] ?? fullAt - (30 * (i + 1)) / kinds.length
+  fish.pearlTime = pearlTimes[i] ?? (4 * i) / kinds.length
 })
 for (const p of loose) dropPearl(p.x * width, p.y, p.value)
 const shadow = app.stage.addChild(new Graphics())
@@ -369,14 +416,6 @@ function collect(index: number) {
   if (p.value >= 30 && tide < tides.length && !(wave instanceof Wave))
     moonPearls = Math.min(tides[tide], moonPearls + (p.value === 40 ? 2 : 1))
   save()
-  if (!panel.hidden) {
-    const focus = Array.from(panel.querySelectorAll('button')).findIndex(
-      (b) => b === document.activeElement,
-    )
-    showReef(true)
-    if (focus >= 0)
-      panel.querySelectorAll('button')[focus]?.focus({ preventScroll: true })
-  }
   tone(p.value === 20 ? 1120 : 880)
   if (!options.reduced)
     balance.animate(
@@ -405,25 +444,23 @@ async function travel() {
   save()
   hint(
     grotto
-      ? 'Feed your lanternfish or mature fish nearby for moon pearls'
+      ? 'Keep lanternfish fed · Adults in their glow drop moon pearls'
       : 'Welcome back to Pearl Lagoon',
   )
 }
 $('#travel').onclick = travel
 $('#wave').addEventListener('click', (e) => {
   const target = e.target
-  if (target instanceof HTMLButtonElement)
+  if (target instanceof HTMLButtonElement && target.matches('.kelp, .jelly'))
     tone(target.classList.contains('red') ? 120 : 510)
 })
-function addScent() {
-  scent.value = Math.min(scent.max, scent.value + 1)
-  if (scent.value < scent.max) {
-    if (scent.value >= 4) scent.classList.add('danger')
-    if (scent.value >= 4 && !learned.has('scent'))
-      hint("Slow down! You're attracting aliens")
-    return
-  }
-  startRaid()
+function addScent(meals: number, waste: number) {
+  scent.value = Math.min(scentLimit, scent.value + meals + waste * wasteScent)
+  if (scent.value >= scentLimit) return startRaid()
+  if (scent.value >= scentLimit - wasteScent) {
+    scent.classList.add('danger')
+    if (!learned.has('scent')) hint('Slow down! Food scent attracts aliens')
+  } else if (waste) hint('Wasted food leaves triple scent')
 }
 
 function protectedFish(view: FishView) {
@@ -444,8 +481,8 @@ function nextPrey() {
 }
 
 function devour(fish: Swimmer) {
-  const meal = food.findIndex((p) => p.eater === fish)
-  if (meal >= 0) food.splice(meal, 1)
+  const meal = food.find((p) => p.eater === fish)
+  if (meal) meal.eater = undefined
   if (!options.reduced) mealBubbles.push({ x: fish.x, y: fish.y, age: 0 })
   school.find((view) => view.fish === fish)!.destroy({ children: true })
   const next = nextPrey()
@@ -463,8 +500,12 @@ function startRaid() {
   const target = nextPrey()
   scent.classList.remove('danger')
   scent.value = 0
-  const warning = target ? 'Protect your ' + species[target.kind].name : 'Alien raid!'
-  hint(warning)
+  const tips = {
+    Hunter: 'Hit the side facing your fish or use arrow keys to push the hunter away',
+    Armoured: 'Fire when the shield opens · Blocked shots slow your laser',
+    Spitter: 'Shoot the fireballs (S) before they reach your fish',
+  }
+  hint(tips[raidKind])
   tone(125)
   const raid = new Raid(
     target,
@@ -473,13 +514,16 @@ function startRaid() {
     hits,
     companion === 1,
     invader,
-    mealBubbles,
+    raidKind,
+    lasers[laser],
     devour,
     () => {
       if (!raid.hits) {
+        const suggestLaser = !learned.has('raid') && laser === 0
         learned.add('raid')
+        raidKind = aliens[(aliens.indexOf(raidKind) + 1) % Math.min(restored + 1, aliens.length)]
         wave = undefined
-        hint('Alien repelled!')
+        hint(suggestLaser ? 'Alien repelled! Upgrade your laser beside the fish' : 'Alien repelled!')
         tone(920)
       }
       save()
@@ -533,14 +577,14 @@ function startWave() {
       if (tide === 2) coins += 1000
       hint(
         [
-          'A Moonwing joined your school · Feed near a lanternfish for double moons',
+          'A Moonwing joined your school · Adults earn double moons in the glow',
           'Second tide clear · +1000 pearls',
           'Every jellyfish is home!',
         ][tide - 1],
       )
       if (tide === tides.length) {
-        $('dialog h1').textContent = 'Grotto saved!'
-        $('dialog p').textContent =
+        $('#victory h1').textContent = 'Grotto saved!'
+        $('#victory p').textContent =
           'All three tides are clear. Your mature Moonwings now make double moon pearls anywhere in the grotto.'
         $('#travel').hidden = true
         victory.showModal()
@@ -551,6 +595,7 @@ function startWave() {
     }
     pending = false
     restored++
+    if (restored < aliens.length) raidKind = aliens[restored]
     plantedAt = time
     save()
     tone(720)
@@ -616,7 +661,6 @@ function animateWater() {
   water.geometry.getBuffer('aPosition').update()
 }
 
-let checkpointIn = 5
 let explainedHunger = false
 function updateHunger(dt: number) {
   checkpointIn -= dt
@@ -638,7 +682,7 @@ function updateHunger(dt: number) {
 
     if (protectedFish(view)) {
       fish.size = Math.max(0.3, (Math.round(fish.size * 100) - 15) / 100)
-      fish.mealTime = mealInterval
+      fish.mealTime = hungryAt
       hint(species[fish.kind].name + ' survived starvation but lost growth')
     } else {
       view.destroy({ children: true })
@@ -646,10 +690,6 @@ function updateHunger(dt: number) {
     }
     tone(110)
     checkpointIn = 0
-  }
-  if (checkpointIn <= 0) {
-    save()
-    checkpointIn = 5
   }
 }
 
@@ -659,8 +699,8 @@ function hungerUnit() {
 
 function drawHunger(fish: Swimmer) {
   const unit = hungerUnit()
-  const x = fish.x
-  const y = fish.y - 24 * unit
+  const x = clamp(fish.x, 38 * unit, width - 38 * unit)
+  const y = fish.y + (fish.y < 185 ? 35 : -24) * unit
   const urgent = fish.mealTime <= urgentAt
   const color = urgent ? 0xff5151 : 0xffbf40
   if (!options.reduced && !learned.has('hunger')) {
@@ -696,14 +736,14 @@ function drawHunger(fish: Swimmer) {
 }
 
 function drawCue(feeding: boolean) {
-  const feed = !learned.has('feed')
+  const feed = !learned.has('feed') && school.find((v) => v.fish.mealTime <= hungryAt)?.fish
   const pearl = pearls[0]?.sprite
-  if (!feeding || !notice.hidden || (!feed && (learned.has('collect') || !pearl || food.length))) {
+  if (!feeding || !notice.hidden || food.length || (!feed && (learned.has('collect') || !pearl))) {
     if (!cue.hidden) cue.hidden = true
     return
   }
-  const x = feed ? width / 2 : pearl.x
-  const y = feed ? 425 : pearl.y
+  const x = feed ? feed.x : pearl.x
+  const y = feed ? feed.y : pearl.y
   const unit = 1 / app.stage.scale.x
   const phase = options.reduced ? 0.5 : (time / 1.6) % 1
   if (feed) {
@@ -733,16 +773,15 @@ app.ticker.add((ticker) => {
   animateWater()
   score(grotto, !!wave)
   if (wave instanceof Raid) wave.update(dt, width)
-  else {
-    if (scent.value > 0) {
-      const high = scent.value >= 4
-      scent.value = Math.max(0, scent.value - dt / 3)
-      if (high && scent.value < 4) {
-        scent.classList.remove('danger')
-        learned.add('scent')
-      }
+  else wave?.update(dt, options.reduced)
+  const feeding =
+    !opening && !wave && !victory.open && panel.hidden === true && schoolPanel.hidden === true
+  if (feeding && scent.value > 0) {
+    scent.value = Math.max(0, scent.value - dt / 5)
+    if (scent.value < scentLimit - wasteScent && scent.classList.contains('danger')) {
+      scent.classList.remove('danger')
+      learned.add('scent')
     }
-    wave?.update(dt, options.reduced)
   }
   shadow.clear()
   if (invader.visible)
@@ -775,9 +814,16 @@ app.ticker.add((ticker) => {
   // texture() draws at the last fill's alpha, which clear() keeps, so the
   // fading meal bubbles from last frame would otherwise ghost the pellets.
   effects.clear().setFillStyle({ alpha: 1 })
+  if (wave instanceof Raid && wave.target) {
+    const prey = wave.target
+    const r = Math.max(35, species[prey.kind].width * prey.size * scale * 0.38)
+    effects.circle(prey.x, prey.y, r)
+      .stroke({ color: 0xffd569, width: 3 })
+  }
+  if (feeding) updateHunger(dt)
+  const neighbors = school.map((view) => view.fish)
+  const waste = feeding ? sinkFood(food, neighbors, dt, scale) : 0
   for (const p of food) {
-    p.y = Math.min(615, p.y + 46 * dt)
-    p.age += dt
     const tilt = options.reduced ? 0 : 0.28 * Math.sin(p.age * 3)
     effects.context
       .save()
@@ -786,11 +832,8 @@ app.ticker.add((ticker) => {
       .texture(pellet, 0xffffff, -15, -11.5, 30, 23)
       .restore()
   }
-  while (food[0]?.age > 16) food.shift()
-  const feeding = !opening && !wave && !victory.open && panel.hidden === true
-  if (feeding) updateHunger(dt)
-  const neighbors = school.map((view) => view.fish)
-  const lanterns = neighbors.filter((f) => f.kind === 4)
+  let meals = 0
+  const lanterns = neighbors.filter((f) => f.kind === 4 && f.mealTime > hungryAt)
   const range = (fish: Swimmer) => Math.min(280, width * 0.36) * fish.size
   if (grotto && !wave)
     for (const lantern of lanterns) {
@@ -801,21 +844,25 @@ app.ticker.add((ticker) => {
     }
   for (const view of school) {
     const fish = view.fish
-    const meal = food.find((p) => p.eater === fish)
+    const meal = feeding ? food.find((p) => p.eater === fish) : undefined
     const eaten = fish.swim(
       dt, width, meal, scale, neighbors, invader.visible ? invader : undefined,
     )
-    if (eaten && meal) {
-      food.splice(food.indexOf(meal), 1)
-      const type = species[fish.kind]
+    const type = species[fish.kind]
+    if (eaten) {
+      food.splice(food.indexOf(eaten), 1)
+      meals++
+      if (!learned.has('feed')) hint('Well-fed fish drop pearls every few seconds')
+      learned.add('feed')
+      if (fish.mealTime <= hungryAt) learned.add('hunger')
       const wasGrown = fish.size >= 1.1
-      fish.size = Math.min(
-        1.15,
-        (Math.round(fish.size * 100) + (richFood ? 6 : 3) * type.growth) /
-          100,
-      )
+      fish.eat(richFood)
       if (!wasGrown && fish.size >= 1.1 && !type.golden && !wave && !grotto)
         hint(type.name + ' matured · Golden pearls are worth 20')
+      tone(425)
+      if (!options.reduced) mealBubbles.push({ x: eaten.x, y: eaten.y, age: 0 })
+    }
+    if (feeding && fish.produce(dt, pearlLimit - pearls.length)) {
       const mature = fish.size >= 1.1 || type.golden
       const lit =
         grotto &&
@@ -829,16 +876,18 @@ app.ticker.add((ticker) => {
           fish.y + 25,
           double ? 40 : lunar ? 30 : mature ? 20 : 10,
         )
-      save()
-      tone(425)
-      if (!options.reduced) mealBubbles.push({ x: eaten.x, y: eaten.y, age: 0 })
+      checkpointIn = 0
     }
     view.animate(scale)
     if (feeding && !meal && fish.mealTime <= hungryAt) drawHunger(fish)
   }
-  if (!opening && net && pearls[0]?.age >= 3) collect(0)
+  if (meals || waste) addScent(meals, waste)
+  if (feeding && !wave) {
+    if (net && pearls[0]?.age >= 3) collect(0)
+    else if (meals || waste || checkpointIn <= 0) save()
+  }
   for (const [i, p] of pearls.entries()) {
-    p.age += dt
+    if (feeding) p.age += dt
     p.y = Math.min(640 + 20 * Math.sin(p.x), p.y + dt * 98)
     p.sprite.position.set(
       p.x,
@@ -950,7 +999,7 @@ function showReef(open: boolean) {
       details.textContent =
         tide === 3
           ? 'All tides cleared · Mature Moonwings earn 40'
-          : 'Feed lanternfish or mature fish in their glow. Collect blue pearls to start a tide.'
+          : 'Well-fed lanternfish and adults in their glow drop blue pearls. Collect them to start a tide.'
       reefContents.append(details)
     }
   }
@@ -1027,12 +1076,13 @@ for (const key of ['music', 'effects', 'reduced'] as const) {
   }
 }
 document.body.classList.toggle('reduced', options.reduced)
-const lighting = document.querySelector<HTMLSelectElement>('#light')!
-lighting.value = light
-lighting.onchange = () => {
-  light = lighting.value
-  $('#lighting').className = light
-  save()
+for (const input of document.querySelectorAll<HTMLInputElement>('#light input')) {
+  input.checked = input.value === light
+  input.onchange = () => {
+    light = input.value
+    $('#lighting').className = light
+    save()
+  }
 }
 settings.oncancel = (e) => {
   e.preventDefault()
@@ -1107,6 +1157,10 @@ document.addEventListener('keydown', (e) => {
     } else togglePause()
     return
   }
+  if (wave instanceof Raid && e.key.startsWith('Arrow')) {
+    e.preventDefault()
+    if (!e.repeat) wave.fire(e.key)
+  }
   if (wave && !e.repeat && /^[a-z]$/i.test(e.key))
     document
       .querySelector<HTMLButtonElement>(
@@ -1130,40 +1184,18 @@ canvas.onpointerdown = (e) => {
   if (index >= 0) {
     collect(index)
   } else {
-    const owed = food.reduce((n, p) => n + species[p.eater.kind].pearls, 0)
-    if (pearls.length + owed >= 24) {
-      hint('Collect some pearls to make room for more')
-      return
-    }
     if (food.length >= 2) {
-      hint('Let the fish finish their food')
+      hint('Only two pellets at once · Uneaten food attracts aliens')
       return
     }
-    const distance = (f: Swimmer) => {
-      const gap = Math.hypot(f.x - x, f.y - y)
-      if (f.mealTime > hungryAt) return gap
-      const bar = Math.hypot(f.x - x, f.y - 24 * hungerUnit() - y)
-      const nearest = Math.min(gap, bar)
-      return nearest < 90 * hungerUnit() ? nearest * 0.5 : gap
-    }
-    const eater = school
-      .map((s) => s.fish)
-      .filter((f) => !f.digestion && !food.some((p) => p.eater === f))
-      .sort((a, b) => distance(a) - distance(b))[0]
-    if (!eater) {
-      hint('Everyone is full · Try again in a moment')
-      return
-    }
-    learned.add('feed')
-    if (eater.mealTime <= hungryAt) learned.add('hunger')
     food.push({
       x: clamp(x, 50 * scale, width - 50 * scale),
-      y: clamp(y, 60, 615),
+      y: clamp(y, 60, 575),
       age: 0,
-      eater,
     })
+    if (school.every(({ fish }) => fish.mealTime >= fullAt))
+      hint('Everyone is full · Wait for a hunger bar')
     tone(220)
-    addScent()
   }
   if (!options.reduced) ripples.push({ x, y, age: 0 })
 }
@@ -1188,7 +1220,7 @@ play.onclick = () => {
   document.body.classList.remove('opening')
   tone(650)
   if (savedRaidHits) return startRaid()
-  if (grotto) hint('Feed fish in the lantern glow for moon pearls')
+  if (grotto) hint('Keep lanternfish fed for moon pearls')
   else if (pending) hint('Tap Retry to clear the kelp')
   else if (restored === 3) hint('Moonlit Grotto is open · Tap the top button to visit')
   save()

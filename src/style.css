@@ -11,7 +11,8 @@
   --surface: linear-gradient(165deg, #23babc55, #14608c26 52%, #25236144), var(--glass);
   --line: #cafaff40;
   --shadow:
-    inset 0 1px 0 1px #c6ffff66,
+    inset 0 0 0 1px #c6ffff66,
+    inset 0 2px 0 #c6ffff26,
     inset 0 -3px 6px #071e5066,
     0 4px 0 #03263d99,
     0 7px 16px #00294355;
@@ -152,24 +153,47 @@ header output {
   border-radius: 1.35em;
   pointer-events: auto;
 }
-#shop:not([hidden]) {
+#shop:not([hidden]),
+#fish-offers {
   display: flex;
+}
+#fish-offers {
+  position: relative;
+  min-width: 0;
 }
 #shop button {
   width: 5.2em;
+  min-width: 0;
   height: 4.3em;
-  padding-bottom: 1.25em;
+  padding-bottom: max(17px, 1.25em);
   border-radius: 1em;
   background: none;
   box-shadow: none;
   touch-action: manipulation;
 }
-#shop button + button::before {
+#shop button + button::before,
+#laser::before {
   content: '';
   position: absolute;
   left: 0;
   inset-block: 18%;
   border-left: 1px solid var(--line);
+}
+#laser::before {
+  inset-block: 10%;
+  border-left: 2px solid #abefe787;
+}
+#shop #laser i {
+  width: auto;
+  height: min(100%, 2.95em);
+  aspect-ratio: 1;
+  background: url(/lasers.webp) 0 0 / 300% 100%;
+}
+#shop #laser.max .price {
+  color: var(--mint);
+}
+#laser.max .price::before {
+  display: none;
 }
 #shop button:enabled:hover,
 #shop button:focus-visible {
@@ -181,7 +205,7 @@ header output {
 #shop button:disabled .price {
   color: #b5cddb;
 }
-#shop button:disabled i {
+#shop button:disabled:not(.max) i {
   filter: saturate(0.7) brightness(0.85);
 }
 #shop i {
@@ -215,23 +239,28 @@ header output {
   border-left: 1px solid var(--line);
 }
 #shop .price,
-#shop.full::after {
+#fish-offers.full::after {
   position: absolute;
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
 }
-#shop.full::after {
+#fish-offers.full::after {
   content: 'Lagoon full';
   bottom: 0.3em;
   font-size: max(12px, 0.9em);
 }
-#shop.full span {
+#fish-offers.full span {
   visibility: hidden;
 }
-#shop:has(button:nth-child(n + 5):not([hidden])) button {
+#shop:has(button:nth-child(5):not([hidden])) button {
   width: 4.1em;
+}
+@media (min-width: 721px) {
+  header:has(#fish-offers button:nth-child(6):not([hidden])) {
+    font-size: min(var(--unit), max(11px, 1.4vw));
+  }
 }
 @media (max-width: 720px) {
   header {
@@ -241,7 +270,8 @@ header output {
   }
   #shop {
     grid-area: 2 / 1 / 3 / -1;
-    font-size: clamp(11px, 3.4vw, 16px);
+    font-size: clamp(11px, 3.4vw, min(16px, var(--unit)));
+    max-width: 100%;
   }
   #objective {
     grid-column: 2;
@@ -476,7 +506,7 @@ section .upgrade {
   width: 49%;
   margin: 0.4em 0;
 }
-section > div > div {
+section > div > div:not(:last-child) {
   border-bottom: 1px solid var(--line);
   margin-bottom: 0.7em;
 }
@@ -643,7 +673,7 @@ section .plant {
 .jelly:not(.red) {
   filter: drop-shadow(0 0 6px #66ffff);
 }
-#settings label {
+#settings > label {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -662,7 +692,7 @@ section .plant {
   background: #8397a680;
   cursor: pointer;
 }
-#settings input:checked {
+#settings input[type="checkbox"]:checked {
   background: var(--mint);
 }
 #settings input[type="checkbox"]::before {
@@ -674,20 +704,69 @@ section .plant {
   background: white;
   box-shadow: 0 1px 4px #0004;
 }
-#settings input:checked::before {
+#settings input[type="checkbox"]:checked::before {
   margin-left: auto;
 }
-#settings select {
-  font: inherit;
-  color: inherit;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  border-radius: 0.5em;
-  padding: 0.2em 0.4em;
+#light {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45em;
+  margin: 0.7em 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+#light legend {
+  text-align: left;
+  padding: 0 0.4em 0.45em;
+}
+#light label {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-bottom: 0.5em;
+  font-size: max(13px, 0.78em);
+  border-radius: 0.9em;
+  background: #031f39;
+  box-shadow: inset 0 0 0 1px var(--line);
+  -webkit-tap-highlight-color: transparent;
   cursor: pointer;
 }
-#settings option {
-  background: #032e3b;
+#light input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#light label::before,
+#light span {
+  display: block;
+  height: clamp(36px, 6vh, 68px);
+  pointer-events: none;
+}
+#light label::before {
+  content: '';
+  margin-bottom: 0.45em;
+  background: url(/lagoon.webp) center / cover;
+}
+#light span {
+  position: absolute;
+  inset: 0 0 auto;
+  mix-blend-mode: hard-light;
+}
+#light label:hover {
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+#light label:has(:checked) {
+  background: var(--mint);
+  color: var(--ink);
+  outline: 2px solid var(--mint);
+  outline-offset: -2px;
+}
+#light label:has(:focus-visible) {
+  outline: 3px solid white;
+  outline-offset: 2px;
 }
 #settings h1 {
   margin-bottom: 0.45em;
@@ -745,6 +824,47 @@ section .plant {
   #settings h1,
   #guide h1 {
     padding-top: 0;
+  }
+}
+@media (max-height: 500px) and (min-width: 540px) {
+  #settings[open] {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    column-gap: 1em;
+    width: min(44em, 92vw);
+  }
+  #paused,
+  #settings details,
+  #resume:has(+ #home-link[hidden]) {
+    grid-column: 1 / -1;
+  }
+  #light {
+    grid-area: 2 / 2 / 5 / 3;
+    align-self: center;
+    margin: 0;
+  }
+  #home-link {
+    margin-top: 1em;
+  }
+  #reef-panel {
+    --width: 38em;
+  }
+  #reef-panel > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4em 1em;
+    align-items: center;
+    padding-block: 0.4em;
+  }
+  #reef-panel > div > div {
+    margin: 0;
+    border: 0;
+  }
+  #reef-panel div:has(> .companion) {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  #reef-panel:has(.companion) > div > div:last-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -815,14 +935,23 @@ section .plant {
   background-position: 0 100%;
 }
 #settings details {
-  margin-top: 1em;
+  margin-top: 0.75em;
   font-size: max(0.8em, 15px);
 }
 #settings summary {
   cursor: pointer;
 }
 #settings details button {
-  margin-top: 1em;
+  width: min(8em, 45%);
+  padding-inline: 0.4em;
+  margin-top: 0.6em;
+}
+#reset {
+  display: block;
+  margin-inline: auto;
+}
+#save-status:empty {
+  display: none;
 }
 @keyframes float {
   50% {
@@ -870,6 +999,7 @@ section .plant {
   border-color: #ffc2a9;
   box-shadow: 0 0 10px #ed2018;
 }
+.opening #scent,
 #scent[value="0"],
 section:not([hidden]) ~ #scent {
   opacity: 0;
@@ -902,6 +1032,62 @@ section:not([hidden]) ~ #scent {
   border: none;
   box-shadow: none;
   touch-action: manipulation;
+  cursor: crosshair;
+  border-radius: 50%;
+}
+.alien strong {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--beam), 0 0 12px var(--beam);
+}
+.alien.charging strong {
+  box-shadow: none;
+}
+.alien[data-kind="Armoured"] strong {
+  border: 4px dashed #cff6ff99;
+}
+.alien.closing strong {
+  border-color: #ffcb60;
+}
+.alien.shielded strong {
+  display: grid;
+  place-items: center;
+  border: 5px double #e3fbff;
+  background: radial-gradient(circle at 40% 35%, #8dfdff66, #1147a5c9 65%, #59e9ff);
+  box-shadow: 0 0 16px #8befff, inset 0 0 12px #d6ffff;
+}
+.alien.shielded strong::before {
+  content: 'Shield';
+  font-size: clamp(14px, 2.2vmin, 21px);
+  text-shadow: 0 2px 3px #001231;
+}
+.bolt {
+  translate: -50% -50%;
+  width: clamp(52px, 9vmin, 80px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 40%, white 6%, #ffed86 21%, #ff5c12 46%, #b40d47 61%, #ffb65b 65%);
+  box-shadow: 0 0 0 2px #fff3c2, 0 0 15px 6px #ff4c09;
+  touch-action: manipulation;
+  cursor: crosshair;
+}
+.beam {
+  position: fixed;
+  width: 4px;
+  transform-origin: top center;
+  pointer-events: none;
+  box-shadow: 0 0 9px 3px, inset 0 0 2px white;
+}
+.beam::before {
+  content: '';
+  position: absolute;
+  translate: -50% -50%;
+  width: 1.4em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(white, currentColor 45%, transparent 70%);
 }
 .alien::before,
 .alien::after {
@@ -941,7 +1127,7 @@ section:not([hidden]) ~ #scent {
   width: 2.4em;
   height: auto;
 }
-@media (max-width: 720px), (max-aspect-ratio: 3/2) {
+@media (max-width: 800px), (max-aspect-ratio: 3/2) {
   #school {
     padding: 0 0.3em;
   }

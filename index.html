@@ -27,10 +27,10 @@
     </main>
     <dialog id="guide" aria-labelledby="guide-title">
       <h1 id="guide-title">How to play</h1>
-      <p><i></i>Tap the water to feed hungry fish.</p>
-      <p><i></i>Tap pearls to collect them. Spend them on new fish.</p>
+      <p><i></i>Tap near hungry fish. Full fish ignore food. Wasted pellets attract aliens faster.</p>
+      <p><i></i>Well-fed fish drop pearls over time. Tap pearls to buy fish and laser upgrades.</p>
       <p><i></i>Plant coral in Reef. Tap kelp or press its letter before it hits the sand.</p>
-      <p><i></i>Overfeeding draws aliens. Tap them or press A repeatedly!</p>
+      <p><i></i>Tap aliens (A) and fireballs (S). Hit the side facing your fish or use arrow keys to push aliens away. Wait out shields.</p>
       <form method="dialog"><button>Got it</button></form>
     </dialog>
     <canvas
@@ -46,7 +46,10 @@
           <i></i><span>School</span>
         </button>
       </div>
-      <div id="shop" role="group" aria-label="Buy fish"></div>
+      <div id="shop" role="group" aria-label="Buy fish and laser upgrades">
+        <div id="fish-offers"></div>
+        <button id="laser"><i></i><span class="price"></span></button>
+      </div>
       <div id="objective">
         <button id="reef" aria-expanded="false" aria-controls="reef-panel" title="Reef">
           <i></i><span></span><span class="price"></span>
@@ -67,7 +70,7 @@
     <section id="school-panel" aria-label="Your school" hidden>
       <div></div>
     </section>
-    <meter id="scent" aria-label="Food scent" min="0" max="5" value="0"></meter>
+    <meter id="scent" aria-label="Food scent" min="0" value="0"></meter>
     <aside role="status">Opening the lagoon…</aside>
     <dialog id="victory" aria-labelledby="result">
       <i></i>
@@ -86,13 +89,21 @@
       <label>Music<input type="checkbox" id="music" /></label>
       <label>Sound effects<input type="checkbox" id="effects" /></label>
       <label>Reduce motion<input type="checkbox" id="reduced" /></label>
-      <label
-        >Reef lighting<select id="light">
-          <option value="">Daylight</option>
-          <option value="sunset">Sunset</option>
-          <option value="moonlight">Moonlight</option>
-        </select></label
-      >
+      <fieldset id="light">
+        <legend>Reef lighting</legend>
+        <label>
+          <input type="radio" name="light" value="" checked />
+          <span></span>Daylight
+        </label>
+        <label>
+          <input type="radio" name="light" value="sunset" />
+          <span class="sunset"></span>Sunset
+        </label>
+        <label>
+          <input type="radio" name="light" value="moonlight" />
+          <span class="moonlight"></span>Moonlight
+        </label>
+      </fieldset>
       <button id="resume" autofocus>Resume</button>
       <button id="home-link">Main menu</button>
       <details>

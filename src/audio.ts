@@ -91,6 +91,11 @@ export function score(grotto: boolean, challenge: boolean) {
   nextBeat = start + (challenge ? 0.42 : grotto ? 0.94 : 0.8)
 }
 
+export function laserSound(pitch: number) {
+  if (!audio || !options.effects) return
+  note(fxBus, pitch, audio.currentTime, 0.055, 0.004, 0.2, pitch * 0.28)
+}
+
 export function tone(hz: number) {
   if (!audio || !options.effects) return
   const at = audio.currentTime

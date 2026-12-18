@@ -1,4 +1,7 @@
-import { limit, mealInterval, raidStages, species } from './lagoon'
+import {
+  aliens, juvenileInterval, lasers, limit, mealInterval, pearlLimit,
+  raidStages, scentLimit, species, type Alien,
+} from './lagoon'
 import { corals, tides } from './reef'
 
 const key = 'lagoon-v1'
@@ -16,6 +19,8 @@ export function parseSave(raw: string) {
     kinds,
     sizes = [],
     mealTimes = [],
+    pearlTimes = [],
+    scent = 0,
     light = '',
     restored = 0,
     pending = false,
@@ -23,6 +28,8 @@ export function parseSave(raw: string) {
     net = false,
     grotto = false,
     raidHits = 0,
+    raidKind = aliens[Math.min(restored, aliens.length - 1)],
+    laser = 0,
     tide = 0,
     moonPearls = 0,
     companion = 0,
@@ -44,8 +51,14 @@ export function parseSave(raw: string) {
     !Array.isArray(mealTimes) ||
     (mealTimes.length !== 0 && mealTimes.length !== kinds.length) ||
     !mealTimes.every((n) => Number.isFinite(n) && n > 0 && n <= mealInterval) ||
+    !Array.isArray(pearlTimes) ||
+    (pearlTimes.length !== 0 && pearlTimes.length !== kinds.length) ||
+    !pearlTimes.every((n) => Number.isFinite(n) && n >= 0 && n <= juvenileInterval) ||
+    !Number.isFinite(scent) || scent < 0 || scent >= scentLimit ||
     !['', 'sunset', 'moonlight'].includes(light) ||
     !integer(restored, corals.length) ||
+    !integer(laser, lasers.length - 1) ||
+    !aliens.includes(raidKind) || aliens.indexOf(raidKind) > restored ||
     !integer(raidHits, raidStages[grotto ? 4 : restored].hits) ||
     !integer(tide, tides.length) ||
     !integer(moonPearls, tides[tide] ?? 0) ||
@@ -66,7 +79,7 @@ export function parseSave(raw: string) {
     ) ||
     (loose !== undefined &&
       (!Array.isArray(loose) ||
-        loose.length > 24 ||
+        loose.length > pearlLimit ||
         !loose.every(
           (p) =>
             p &&
@@ -87,6 +100,8 @@ export function parseSave(raw: string) {
     kinds,
     sizes,
     mealTimes,
+    pearlTimes,
+    scent,
     light,
     restored,
     pending,
@@ -94,6 +109,8 @@ export function parseSave(raw: string) {
     net,
     grotto,
     raidHits,
+    raidKind: raidKind as Alien,
+    laser,
     tide,
     moonPearls,
     companion,
